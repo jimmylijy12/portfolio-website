@@ -1,0 +1,78 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { PauseIcon, PlayIcon } from "@/components/icons";
+import { backgroundMusic } from "@/lib/site";
+
+/**
+ * Bottom-left circular music toggle, inspired by the same pattern on
+ * mathis-biabiany.fr — click to play/pause a looping background track,
+ * hover to reveal a credit link to the artist. Starts paused (no
+ * autoplay): surprising a visitor with audio is exactly the UX risk that
+ * makes background music a bold choice on a portfolio, so it's strictly
+ * opt-in.
+ */
+export function MusicToggle() {
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  // `volume` isn't a valid JSX attribute on <audio> (TypeScript rejects it —
+  // it's a DOM property, not an HTML content attribute), so it has to be set
+  // imperatively. Softer than full volume so it reads as ambient background
+  // music rather than something demanding attention.
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = 0.35;
+  }, []);
+
+  function toggle() {
+    const audio = audioRef.current;
+    if (!audio) return;
+    // `isPlaying` is derived from the audio element's own play/pause
+    // events (below), not set optimistically here — if the browser blocks
+    // playback (e.g. no user-gesture credit, autoplay policy), `play()`
+    // rejects and the button correctly stays showing "play" instead of
+    // desyncing from what's actually happening.
+    if (audio.paused) {
+      audio.play().catch(() => {});
+    } else {
+      audio.pause();
+    }
+  }
+
+  return (
+    <div className="group fixed bottom-6 left-6 z-40 flex items-center">
+      <audio
+        ref={audioRef}
+        src={backgroundMusic.src}
+        loop
+        preload="none"
+        onPlay={() => setIsPlaying(true)}
+        onPause={() => setIsPlaying(false)}
+      />
+
+      <button
+        type="button"
+        onClick={toggle}
+        aria-label={isPlaying ? "Pause background music" : "Play background music"}
+        aria-pressed={isPlaying}
+        className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-background-raised text-foreground shadow-sm transition-colors hover:border-accent hover:text-accent"
+      >
+        {isPlaying && (
+          <span className="absolute inset-0 animate-ping rounded-full border border-accent motion-reduce:hidden" />
+        )}
+        {isPlaying ? <PauseIcon className="h-4 w-4" /> : <PlayIcon className="h-4 w-4 translate-x-[1px]" />}
+      </button>
+
+      {isPlaying && (
+        <a
+          href={backgroundMusic.artistUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="ml-3 max-w-0 overflow-hidden whitespace-nowrap text-sm text-muted opacity-0 transition-all duration-300 group-hover:max-w-xs group-hover:opacity-100 group-focus-within:max-w-xs group-focus-within:opacity-100 hover:text-accent"
+        >
+          Music by {backgroundMusic.artist}
+        </a>
+      )}
+    </div>
+  );
+}

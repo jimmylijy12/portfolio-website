@@ -1,26 +1,84 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fafafa;
+  --background-raised: #ffffff;
+  --foreground: #101014;
+  --muted: #68687a;
+  --border: #e4e4ea;
+  --accent: #4f3fd6;
+  --accent-foreground: #ffffff;
+
+  /* About card is intentionally always the opposite of the page background
+     (dark card on the light page) for contrast — see about.tsx. In dark
+     mode the page background is itself near-black, so the card flips to
+     light instead of also being dark-on-dark. */
+  --about-card-bg: #0a0a0c;
+  --about-card-fg: #f2f2f0;
+  --about-card-muted: #9a9aa4;
+  --about-card-border: #232327;
+  --about-card-accent: #8b8bf9;
+}
+
+:root[data-theme="dark"] {
+  --background: #0a0a0c;
+  --background-raised: #111114;
+  --foreground: #f2f2f0;
+  --muted: #9a9aa4;
+  --border: #232327;
+  --accent: #8b8bf9;
+  --accent-foreground: #0a0a0c;
+
+  /* Toned down from near-white (#f2f2f0) — on an otherwise all-dark page,
+     a full white card was the single brightest thing on the site and read
+     as jarring rather than intentional. A softer light gray still gives
+     clear separation from the black page without being a spotlight. */
+  --about-card-bg: #d6d6d2;
+  --about-card-fg: #16161c;
+  --about-card-muted: #5f5f68;
+  --about-card-border: #b9b9b5;
+  --about-card-accent: #4f3fd6;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-background-raised: var(--background-raised);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --font-sans: var(--font-sans-google);
+  --font-mono: var(--font-mono-google);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
