@@ -137,6 +137,13 @@ export function About() {
     () => {
       if (!sectionRef.current || !cardRef.current || !contentRef.current) return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      // Below `lg` the card's own animated width can dip under the text
+      // column's max-w-3xl cap, so the paragraph itself becomes the
+      // constraint and visibly rewraps mid-scroll. Same breakpoint the
+      // floating photos already opt out at (no room for them either) — so
+      // skip the whole expand animation there and let the card sit in its
+      // flat, full-bleed CSS default instead (see className below).
+      if (window.innerWidth < 1024) return;
 
       // Card (and all its text) fades in early — legible from the moment
       // it's in view, not staged in over the course of the scroll.
@@ -271,12 +278,8 @@ export function About() {
     <section id="about" ref={sectionRef} className="w-full py-20 sm:py-28">
       <div
         ref={cardRef}
-        className="relative mx-auto overflow-hidden border"
+        className="relative mx-auto my-0 max-w-full overflow-hidden rounded-none border lg:my-12 lg:max-w-[82%] lg:rounded-[28px]"
         style={{
-          maxWidth: "82%",
-          marginTop: "3rem",
-          marginBottom: "3rem",
-          borderRadius: 28,
           backgroundColor: CARD_BG,
           borderColor: CARD_BORDER,
           transition: "background-color 0.3s ease, border-color 0.3s ease",
@@ -324,9 +327,9 @@ export function About() {
           >
             I&apos;m a second-year Computer Science student at the National University of
             Singapore. Most of what I know, I&apos;ve learned by shipping: a couple of games, a
-            couple of apps, and a couple of platforms, one built for a school project that
-            turned into something people actually use, the other a real SaaS product with
-            paying subscribers.
+            couple of apps, and a couple of products, one built for a school project that
+            turned into something people actually use, the other an iOS app with paying
+            subscribers.
           </p>
 
           <p
@@ -334,7 +337,7 @@ export function About() {
             style={{ color: CARD_MUTED, transition: "color 0.3s ease" }}
           >
             I like working end to end: game loops in Unity and Godot, native iOS in Swift,
-            full-stack products in Next.js. Right now that means splitting time between coursework
+            full-stack products in Next.js. For now that means splitting time between coursework
             and whatever side project has my attention that week.
           </p>
 
