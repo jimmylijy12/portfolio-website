@@ -1,10 +1,14 @@
 "use client";
 
 import { useGSAP } from "@gsap/react";
+import { motion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import { ScrambleText } from "@/components/scramble-text";
+import { playClickPop, playHoverTick } from "@/lib/audio";
+import { useIsPreview } from "@/lib/preview-context";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -22,19 +26,20 @@ const floatingPhotos: {
   offset: string;
   size: number;
   rotate: number;
+  caption: string;
 }[] = [
-  { src: "/about/photos/p01.jpg", side: "left", top: "5%", offset: "4%", size: 108, rotate: -6 },
-  { src: "/about/photos/p07.jpg", side: "right", top: "9%", offset: "3%", size: 92, rotate: 5 },
-  { src: "/about/photos/p03.jpg", side: "left", top: "21%", offset: "10%", size: 86, rotate: 4 },
-  { src: "/about/photos/p09.jpg", side: "right", top: "24%", offset: "9%", size: 114, rotate: -4 },
-  { src: "/about/photos/p05.jpg", side: "left", top: "39%", offset: "2%", size: 98, rotate: 7 },
-  { src: "/about/photos/p11.jpg", side: "right", top: "41%", offset: "11%", size: 90, rotate: -8 },
-  { src: "/about/photos/p02.jpg", side: "left", top: "55%", offset: "9%", size: 92, rotate: -3 },
-  { src: "/about/photos/p08.jpg", side: "right", top: "57%", offset: "3%", size: 106, rotate: 6 },
-  { src: "/about/photos/p04.jpg", side: "left", top: "71%", offset: "3%", size: 102, rotate: 5 },
-  { src: "/about/photos/p10.jpg", side: "right", top: "73%", offset: "10%", size: 88, rotate: -5 },
-  { src: "/about/photos/p06.jpg", side: "left", top: "87%", offset: "11%", size: 84, rotate: -7 },
-  { src: "/about/photos/p12.jpg", side: "right", top: "89%", offset: "4%", size: 96, rotate: 3 },
+  { src: "/about/photos/p01.jpg", side: "left", top: "5%", offset: "4%", size: 108, rotate: -6, caption: "01 · ARCHIVE" },
+  { src: "/about/photos/p07.jpg", side: "right", top: "9%", offset: "3%", size: 92, rotate: 5, caption: "02 · CAMPUS" },
+  { src: "/about/photos/p03.jpg", side: "left", top: "21%", offset: "10%", size: 86, rotate: 4, caption: "03 · BUILD" },
+  { src: "/about/photos/p09.jpg", side: "right", top: "24%", offset: "9%", size: 114, rotate: -4, caption: "04 · STUDIO" },
+  { src: "/about/photos/p05.jpg", side: "left", top: "39%", offset: "2%", size: 98, rotate: 7, caption: "05 · LATE NIGHT" },
+  { src: "/about/photos/p11.jpg", side: "right", top: "41%", offset: "11%", size: 90, rotate: -8, caption: "06 · PROTOTYPE" },
+  { src: "/about/photos/p02.jpg", side: "left", top: "55%", offset: "9%", size: 92, rotate: -3, caption: "07 · FIELD" },
+  { src: "/about/photos/p08.jpg", side: "right", top: "57%", offset: "3%", size: 106, rotate: 6, caption: "08 · SHIP DAY" },
+  { src: "/about/photos/p04.jpg", side: "left", top: "71%", offset: "3%", size: 102, rotate: 5, caption: "09 · PLAYTEST" },
+  { src: "/about/photos/p10.jpg", side: "right", top: "73%", offset: "10%", size: 88, rotate: -5, caption: "10 · NOTES" },
+  { src: "/about/photos/p06.jpg", side: "left", top: "87%", offset: "11%", size: 84, rotate: -7, caption: "11 · SKETCH" },
+  { src: "/about/photos/p12.jpg", side: "right", top: "89%", offset: "4%", size: 96, rotate: 3, caption: "12 · RELEASE" },
 ];
 
 const education = [
@@ -132,11 +137,46 @@ export function About() {
   const cardRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const photosRef = useRef<HTMLDivElement>(null);
+  const [activePhotoIdx, setActivePhotoIdx] = useState<number | null>(null);
+  const isPreview = useIsPreview();
 
   useGSAP(
     () => {
       if (!sectionRef.current || !cardRef.current || !contentRef.current) return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      // In navbar preview mode, render the card immediately visible with
+      // all floating photos continuously drifting in real time.
+      if (isPreview) {
+        gsap.set(cardRef.current, {
+          opacity: 1,
+          maxWidth: "88%",
+          marginTop: "1.5rem",
+          marginBottom: "1.5rem",
+          borderRadius: 28,
+        });
+        if (photosRef.current) {
+          const photoEls = Array.from(photosRef.current.children) as HTMLElement[];
+          photoEls.forEach((el, i) => {
+            gsap.set(el, {
+              opacity: 1,
+              scale: 1,
+              rotation: floatingPhotos[i].rotate,
+            });
+            gsap.to(el, {
+              y: gsap.utils.random(-14, 14),
+              x: gsap.utils.random(-8, 8),
+              rotation: `+=${gsap.utils.random(-6, 6)}`,
+              duration: gsap.utils.random(2.6, 4.2),
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut",
+            });
+          });
+        }
+        return;
+      }
+
       // Below `lg` the card's own animated width can dip under the text
       // column's max-w-3xl cap, so the paragraph itself becomes the
       // constraint and visibly rewraps mid-scroll. Same breakpoint the
@@ -271,40 +311,88 @@ export function About() {
         });
       }
     },
-    { scope: sectionRef }
+    { scope: sectionRef, dependencies: [isPreview] }
   );
 
   return (
-    <section id="about" ref={sectionRef} className="w-full py-20 sm:py-28">
+    <section
+      id={isPreview ? undefined : "about"}
+      ref={sectionRef}
+      className={`w-full ${isPreview ? "py-6" : "py-20 sm:py-28"}`}
+    >
       <div
         ref={cardRef}
-        className="relative mx-auto my-0 max-w-full overflow-hidden rounded-none border lg:my-12 lg:max-w-[82%] lg:rounded-[28px]"
+        className={`relative mx-auto overflow-hidden border ${
+          isPreview
+            ? "my-4 max-w-[88%] rounded-[28px]"
+            : "my-0 max-w-full rounded-none lg:my-12 lg:max-w-[82%] lg:rounded-[28px]"
+        }`}
         style={{
           backgroundColor: CARD_BG,
           borderColor: CARD_BORDER,
           transition: "background-color 0.3s ease, border-color 0.3s ease",
         }}
       >
-        <div ref={photosRef} className="pointer-events-none absolute inset-0 z-0 hidden lg:block">
-          {floatingPhotos.map((photo) => (
+        <div
+          ref={photosRef}
+          className={`pointer-events-none absolute inset-0 z-20 ${
+            isPreview ? "block" : "hidden lg:block"
+          }`}
+        >
+          {floatingPhotos.map((photo, idx) => (
             <div
               key={photo.src}
-              className="absolute rounded-md bg-white p-1.5 shadow-lg"
+              className="pointer-events-none absolute"
               style={{
                 [photo.side]: photo.offset,
                 top: photo.top,
                 width: photo.size,
+                zIndex: activePhotoIdx === idx ? 40 : 10,
                 opacity: 0,
                 transform: `scale(0.5) rotate(${photo.rotate}deg)`,
               }}
             >
-              <Image
-                src={photo.src}
-                alt=""
-                width={200}
-                height={200}
-                className="h-auto w-full rounded-sm object-cover"
-              />
+              <motion.div
+                drag={!isPreview}
+                dragConstraints={{ top: -55, bottom: 55, left: -75, right: 75 }}
+                dragElastic={0.55}
+                dragTransition={{ bounceStiffness: 280, bounceDamping: 20 }}
+                whileHover={
+                  isPreview
+                    ? undefined
+                    : { scale: 1.1, rotate: -photo.rotate * 0.65 }
+                }
+                whileDrag={
+                  isPreview
+                    ? undefined
+                    : { scale: 1.18, rotate: -photo.rotate }
+                }
+                onPointerEnter={() => {
+                  if (!isPreview) playHoverTick();
+                }}
+                onDragStart={() => {
+                  setActivePhotoIdx(idx);
+                  playClickPop(1.15);
+                }}
+                onDragEnd={() => {
+                  playClickPop(0.85);
+                }}
+                className={`group/polaroid select-none rounded-md bg-white p-1.5 pb-2 shadow-lg transition-shadow duration-200 hover:shadow-2xl ${
+                  isPreview ? "pointer-events-none" : "pointer-events-auto cursor-grab active:cursor-grabbing"
+                }`}
+              >
+                <Image
+                  src={photo.src}
+                  alt=""
+                  width={200}
+                  height={200}
+                  draggable={false}
+                  className="pointer-events-none h-auto w-full rounded-sm object-cover"
+                />
+                <div className="mt-1 flex items-center justify-between px-0.5 font-mono text-[7px] uppercase tracking-[0.12em] text-neutral-400 transition-colors group-hover/polaroid:text-neutral-700">
+                  <span>{photo.caption}</span>
+                </div>
+              </motion.div>
             </div>
           ))}
         </div>
@@ -318,7 +406,7 @@ export function About() {
             className="font-mono text-xs uppercase tracking-[0.2em]"
             style={{ color: CARD_ACCENT, transition: "color 0.3s ease" }}
           >
-            About
+            <ScrambleText text="About" scrambleOnView />
           </p>
 
           <p
@@ -349,7 +437,7 @@ export function About() {
               className="font-mono text-xs uppercase tracking-[0.15em]"
               style={{ color: CARD_MUTED, transition: "color 0.3s ease" }}
             >
-              Education
+              <ScrambleText text="Education" scrambleOnView />
             </p>
             <div className="mt-6 flex flex-col gap-4">
               {education.map((edu) => (

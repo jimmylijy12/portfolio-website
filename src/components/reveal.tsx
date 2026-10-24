@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef } from "react";
 import type { ReactNode } from "react";
+import { useIsPreview } from "@/lib/preview-context";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -19,10 +20,11 @@ export function Reveal({
   delay?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const isPreview = useIsPreview();
 
   useGSAP(
     () => {
-      if (!ref.current) return;
+      if (isPreview || !ref.current) return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       gsap.from(ref.current, {
         opacity: 0,
@@ -37,7 +39,7 @@ export function Reveal({
         },
       });
     },
-    { scope: ref }
+    { scope: ref, dependencies: [isPreview] }
   );
 
   return (
@@ -58,10 +60,11 @@ export function RevealStagger({
   stagger?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const isPreview = useIsPreview();
 
   useGSAP(
     () => {
-      if (!ref.current) return;
+      if (isPreview || !ref.current) return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       gsap.from(ref.current.children, {
         opacity: 0,
@@ -76,7 +79,7 @@ export function RevealStagger({
         },
       });
     },
-    { scope: ref }
+    { scope: ref, dependencies: [isPreview] }
   );
 
   return (

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import PoissonDiskSampling from "poisson-disk-sampling";
+import { getAudioEnergy } from "@/lib/audio";
 import { SNOISE_GLSL } from "@/lib/simplex-noise-glsl";
 import { ValueNoise1D } from "@/lib/value-noise-1d";
 import { THEME_CHANGE_EVENT, type Theme } from "@/lib/theme";
@@ -74,7 +75,7 @@ export function RingParticles() {
     try {
       renderer = new THREE.WebGLRenderer({
         canvas,
-        antialias: true,
+        antialias: false,
         alpha: true,
         powerPreference: "high-performance",
         stencil: false,
@@ -94,7 +95,7 @@ export function RingParticles() {
 
     let width = container.offsetWidth;
     let height = container.offsetHeight;
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
     canvas.width = width;
     canvas.height = height;
     renderer.setSize(width, height, false);
@@ -294,43 +295,63 @@ export function RingParticles() {
         uniform float uParticleScale;
         uniform float uPixelRatio;
         uniform int uColorScheme;
+        uniform vec3 uColor1;
+        uniform vec3 uColor2;
+        uniform vec3 uColor3;
+        uniform vec2 uRingPos;
 
-        varying vec4 vSeeds;
-        varying float vVelocity;
-        varying vec2 vLocalPos;
-        varying vec2 vScreenPos;
         varying float vScale;
+        varying vec3 vColor;
+        varying vec2 vRot;
+
+        ${SNOISE_GLSL}
 
         void main() {
           vec4 pos = texture2D(uPosition, uv);
-          vSeeds = seeds;
-          vVelocity = pos.w;
           vScale = pos.z;
-          vLocalPos = pos.xy;
-          vec4 viewSpace = modelViewMatrix * vec4(vec3(pos.xy, 0.), 1.0);
+
+          // Early vertex cull for inactive particles outside the ring band (~85% of particles)
+          if (vScale <= 0.1) {
+            gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+            gl_PointSize = 0.0;
+            vColor = vec3(0.0);
+            vRot = vec2(1.0, 0.0);
+            return;
+          }
+
+          vec2 localPos = pos.xy;
+          float velocity = pos.w;
+
+          float noiseAngle = snoise(vec3(localPos * 10. + vec2(18.4924, 72.9744), uTime * .85));
+          float noiseColor = snoise(vec3(localPos * 2. + vec2(74.664, 91.556), uTime * .5));
+          noiseColor = (noiseColor + 1.) * .5;
+
+          float angle = atan(localPos.y - uRingPos.y, localPos.x - uRingPos.x);
+          float rotA = -angle + (noiseAngle * .5);
+          vRot = vec2(cos(rotA), sin(rotA));
+
+          float h = 0.8;
+          float progress = smoothstep(0., .75, noiseColor * noiseColor);
+          vec3 col = mix(
+            mix(uColor1, uColor2, progress / h),
+            mix(uColor2, uColor3, (progress - h) / (1.0 - h)),
+            step(h, progress)
+          );
+          col = clamp(col, 0., 1.);
+          vColor = mix(col, col * clamp(velocity, 0., 1.), float(uColorScheme));
+
+          vec4 viewSpace = modelViewMatrix * vec4(vec3(localPos, 0.), 1.0);
           gl_Position = projectionMatrix * viewSpace;
-          vScreenPos = gl_Position.xy;
           gl_PointSize = ((vScale * 7.) * (uPixelRatio * 0.5) * uParticleScale);
         }
       `,
       fragmentShader: /* glsl */ `
         precision highp float;
-        varying vec4 vSeeds;
-        varying vec2 vScreenPos;
-        varying vec2 vLocalPos;
         varying float vScale;
-        varying float vVelocity;
+        varying vec3 vColor;
+        varying vec2 vRot;
 
-        uniform vec3 uColor1;
-        uniform vec3 uColor2;
-        uniform vec3 uColor3;
-        uniform vec2 uRingPos;
-        uniform vec2 uRez;
         uniform float uAlpha;
-        uniform float uTime;
-        uniform int uColorScheme;
-
-        ${SNOISE_GLSL}
 
         float sdRoundBox(in vec2 p, in vec2 b, in vec4 r) {
           r.xy = (p.x > 0.0) ? r.xy : r.zw;
@@ -339,42 +360,10 @@ export function RingParticles() {
           return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r.x;
         }
 
-        vec2 rotate(vec2 v, float a) {
-          float s = sin(a);
-          float c = cos(a);
-          mat2 m = mat2(c, s, -s, c);
-          return m * v;
-        }
-
         void main() {
-          float uBorderSize = 0.2;
-          float ratio = uRez.x / uRez.y;
-
-          float noiseAngle = snoise(vec3(vLocalPos * 10. + vec2(18.4924, 72.9744), uTime * .85));
-          float noiseColor = snoise(vec3(vLocalPos * 2. + vec2(74.664, 91.556), uTime * .5));
-          noiseColor = (noiseColor + 1.) * .5;
-
-          float angle = atan(vLocalPos.y - uRingPos.y, vLocalPos.x - uRingPos.x);
-
-          vec2 uv = gl_PointCoord.xy;
-          uv -= vec2(0.5);
+          vec2 uv = gl_PointCoord.xy - vec2(0.5);
           uv.y *= -1.;
-          uv = rotate(uv, -angle + (noiseAngle * .5));
-
-          vec2 tuv = vScreenPos;
-          tuv = rotate(tuv, uTime * 1.);
-          tuv.y *= 1. / ratio;
-          tuv += .5;
-
-          float h = 0.8;
-          float progress = smoothstep(0., .75, pow(noiseColor, 2.));
-          vec3 col = mix(mix(uColor1, uColor2, progress / h), mix(uColor2, uColor3, (progress - h) / (1.0 - h)), step(h, progress));
-          vec3 color = col;
-
-          float dist = sqrt(dot(uv, uv));
-          float dr = .5;
-          float t = smoothstep(dr + (uBorderSize + .0001), dr - uBorderSize, dist);
-          t = clamp(t, 0., 1.);
+          uv = mat2(vRot.x, vRot.y, -vRot.y, vRot.x) * uv;
 
           float rounded = sdRoundBox(uv, vec2(0.5, 0.2), vec4(.25));
           rounded = smoothstep(.1, 0., rounded);
@@ -382,10 +371,7 @@ export function RingParticles() {
           float a = uAlpha * rounded * smoothstep(0.1, 0.2, vScale);
           if (a < 0.01) discard;
 
-          color = clamp(color, 0., 1.);
-          color = mix(color, color * clamp(vVelocity, 0., 1.), float(uColorScheme));
-
-          gl_FragColor = vec4(color, clamp(a, 0., 1.));
+          gl_FragColor = vec4(vColor, clamp(a, 0., 1.));
         }
       `,
       transparent: true,
@@ -410,8 +396,10 @@ export function RingParticles() {
     let isIntersecting = false;
     let mouseIsOver = false;
     let skipFrame = false;
+    let visible = true;
 
     function onPointerMove(e: PointerEvent) {
+      if (!visible) return;
       const rect = canvas.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
@@ -453,17 +441,24 @@ export function RingParticles() {
         ringPos.set(ringPos.x + (cursorPos.x - ringPos.x) * 0.01, ringPos.y + (cursorPos.y - ringPos.y) * 0.01);
       }
 
-      particleScale = (width / pixelRatio / 2000) * PARTICLES_SCALE;
+      const audio = getAudioEnergy();
+      const bassBoost = audio.bass;
+      particleScale =
+        (width / pixelRatio / 2000) * PARTICLES_SCALE * (1 + bassBoost * 0.28);
 
       simMaterial.uniforms.uPosition.value = everRendered ? rt1.texture : posTex;
       simMaterial.uniforms.uTime.value = sceneTime;
       simMaterial.uniforms.uDeltaTime.value = dt;
       simMaterial.uniforms.uRingRadius.value =
-        RING_RADIUS_BASE + Math.sin(sceneTime * 1) * RING_RADIUS_WOBBLE_1 + Math.cos(sceneTime * 3) * RING_RADIUS_WOBBLE_2;
+        RING_RADIUS_BASE +
+        bassBoost * 0.032 +
+        Math.sin(sceneTime * 1) * RING_RADIUS_WOBBLE_1 +
+        Math.cos(sceneTime * 3) * RING_RADIUS_WOBBLE_2;
       simMaterial.uniforms.uRingPos.value = ringPos;
-      simMaterial.uniforms.uRingWidth.value = RING_WIDTH;
-      simMaterial.uniforms.uRingWidth2.value = RING_WIDTH_2;
-      simMaterial.uniforms.uRingDisplacement.value = RING_DISPLACEMENT;
+      simMaterial.uniforms.uRingWidth.value = RING_WIDTH * (1 + bassBoost * 0.35);
+      simMaterial.uniforms.uRingWidth2.value = RING_WIDTH_2 * (1 + audio.mid * 0.3);
+      simMaterial.uniforms.uRingDisplacement.value =
+        RING_DISPLACEMENT * (1 + bassBoost * 0.22);
 
       renderer.setRenderTarget(rt2);
       renderer.render(simScene, simCamera);
@@ -504,7 +499,6 @@ export function RingParticles() {
     }
 
     let raf = 0;
-    let visible = true;
     function loop() {
       raf = requestAnimationFrame(loop);
       if (visible) frame();

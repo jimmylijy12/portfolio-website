@@ -3,7 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRightIcon } from "@/components/icons";
+import { MomoGameEmbed } from "@/components/momo-game-embed";
 import { Reveal } from "@/components/reveal";
+import { ScrambleText } from "@/components/scramble-text";
 import { TechBadge } from "@/components/tech-badge";
 import { getProject, projects } from "@/lib/site";
 
@@ -43,14 +45,15 @@ export default async function ProjectPage({
           href="/#projects"
           className="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-foreground"
         >
-          &larr; Back to projects
+          <span>&larr;</span>
+          <ScrambleText text="Back to projects" />
         </Link>
       </Reveal>
 
       <Reveal delay={0.05} className="mt-8">
         <div className="flex items-start justify-between gap-3">
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
-            {project.category}
+            <ScrambleText text={project.category} scrambleOnView />
           </p>
           {isComingSoon && (
             <span className="shrink-0 rounded-full border border-border px-2.5 py-0.5 text-[10px] uppercase tracking-wide text-muted">
@@ -85,7 +88,7 @@ export default async function ProjectPage({
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-sm text-foreground underline-offset-4 hover:underline"
                 >
-                  {link.label}
+                  <ScrambleText text={link.label} />
                   <ArrowUpRightIcon className="h-3.5 w-3.5" />
                 </a>
               ))}
@@ -94,24 +97,30 @@ export default async function ProjectPage({
         </div>
       </Reveal>
 
-      {project.images.length > 0 && (
-        <Reveal delay={0.1} className="mt-10 flex flex-col gap-4">
-          {project.images.map((image) => (
-            <div
-              key={image.src}
-              className="overflow-hidden rounded-2xl border border-border bg-background-raised"
-            >
-              <Image
-                src={image.src}
-                alt={`${project.title} screenshot`}
-                width={image.width}
-                height={image.height}
-                priority
-                className="h-auto w-full"
-              />
-            </div>
-          ))}
+      {project.slug === "momo-the-curse" ? (
+        <Reveal delay={0.1}>
+          <MomoGameEmbed />
         </Reveal>
+      ) : (
+        project.images.length > 0 && (
+          <Reveal delay={0.1} className="mt-10 flex flex-col gap-4">
+            {project.images.map((image) => (
+              <div
+                key={image.src}
+                className="overflow-hidden rounded-2xl border border-border bg-background-raised"
+              >
+                <Image
+                  src={image.src}
+                  alt={`${project.title} screenshot`}
+                  width={image.width}
+                  height={image.height}
+                  priority
+                  className="h-auto w-full"
+                />
+              </div>
+            ))}
+          </Reveal>
+        )
       )}
 
       {project.writeup ? (

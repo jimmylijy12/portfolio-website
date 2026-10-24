@@ -46,7 +46,9 @@ self.onmessage = (e: MessageEvent<Message>) => {
     tries: 20,
     distanceFunction: (point: number[]) => Math.pow(1 - alphaAt(point[0], point[1]), 3),
   } as ConstructorParameters<typeof PoissonDiskSampling>[0]);
-  const targets = targetPds.fill() as number[][];
+  const targets = (targetPds.fill() as number[][]).filter(
+    ([tx, ty]) => alphaAt(tx, ty) >= 0.4
+  );
 
   const nearest = new Float32Array(restPoints.length * 2);
   for (let i = 0; i < restPoints.length; i++) {
@@ -57,7 +59,6 @@ self.onmessage = (e: MessageEvent<Message>) => {
     for (let j = 0; j < targets.length; j++) {
       if (Math.random() < 0.75) continue;
       const [tx, ty] = targets[j];
-      if (alphaAt(tx, ty) < 0.4) continue;
       const d = (tx - rx) ** 2 + (ty - ry) ** 2;
       if (d < bestDist) {
         bestDist = d;

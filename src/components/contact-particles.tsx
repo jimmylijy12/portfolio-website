@@ -4,7 +4,9 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import PoissonDiskSampling from "poisson-disk-sampling";
 import gsap from "gsap";
+import { getAudioEnergy } from "@/lib/audio";
 import { SNOISE_GLSL } from "@/lib/simplex-noise-glsl";
+import { useIsPreview, useIsPreviewActive } from "@/lib/preview-context";
 import { THEME_CHANGE_EVENT, type Theme } from "@/lib/theme";
 
 /**
@@ -57,9 +59,9 @@ const TEX_SIZE = 256; // 256*256 = 65536 particle capacity
 // sits centered within it. HALF_W is the single shared normalization
 // divisor for both axes (keeps true aspect ratio, matching how their code
 // divides both x and y by the same 250 for their square space).
-const FIELD_W = 900;
-const FIELD_H = 520;
-const HALF_W = FIELD_W / 2;
+const BRACE_REF_W = 900;
+const BRACE_REF_H = 520;
+const HALF_W = BRACE_REF_W / 2;
 
 function mapRange(x: number, a: number, b: number, c: number, d: number) {
   return ((x - a) * (d - c)) / (b - a) + c;
@@ -106,45 +108,57 @@ function traceBrace(
   ctx.quadraticCurveTo(cx - hookOffset, midY + half * 0.08, cx - tip, midY);
 }
 
-/** Rasterizes "{ }" onto a FIELD_W x FIELD_H canvas and returns its ImageData
- * (alpha channel used as the shape-density map, matching how the real
- * component reads its icon texture's pixel value). */
-function rasterizeBraces(): ImageData {
+/** Rasterizes "{ }" onto a fieldW x fieldH canvas centered horizontally and at
+ * `centerYRatio * fieldH` vertically using fixed reference brace dimensions
+ * (BRACE_REF_W x BRACE_REF_H) so widening or extending the particle field adds
+ * more ambient particles without stretching or misaligning the central braces. */
+function rasterizeBraces(fieldW: number, fieldH: number, centerYRatio = 0.5): ImageData {
   const canvas = document.createElement("canvas");
-  canvas.width = FIELD_W;
-  canvas.height = FIELD_H;
+  canvas.width = fieldW;
+  canvas.height = fieldH;
   const ctx = canvas.getContext("2d")!;
-  ctx.clearRect(0, 0, FIELD_W, FIELD_H);
+  ctx.clearRect(0, 0, fieldW, fieldH);
 
-  const braceHeight = FIELD_H * 0.58;
-  const yTop = FIELD_H / 2 - braceHeight / 2;
-  const yBottom = FIELD_H / 2 + braceHeight / 2;
-  const gap = FIELD_W * 0.42;
-  const tip = FIELD_H * 0.11;
+  const braceHeight = BRACE_REF_H * 0.58;
+  const centerY = fieldH * centerYRatio;
+  const yTop = centerY - braceHeight / 2;
+  const yBottom = centerY + braceHeight / 2;
+  const gap = BRACE_REF_W * 0.42;
+  const tip = BRACE_REF_H * 0.11;
   const hookFraction = 0.22;
 
   ctx.strokeStyle = "#fff";
-  ctx.lineWidth = FIELD_H * 0.048;
+  ctx.lineWidth = BRACE_REF_H * 0.048;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
   ctx.beginPath();
-  traceBrace(ctx, FIELD_W / 2 - gap / 2, yTop, yBottom, tip, hookFraction);
+  traceBrace(ctx, fieldW / 2 - gap / 2, yTop, yBottom, tip, hookFraction);
   ctx.stroke();
 
   ctx.save();
-  ctx.translate(FIELD_W, 0);
+  ctx.translate(fieldW, 0);
   ctx.scale(-1, 1);
   ctx.beginPath();
-  traceBrace(ctx, FIELD_W / 2 - gap / 2, yTop, yBottom, tip, hookFraction);
+  traceBrace(ctx, fieldW / 2 - gap / 2, yTop, yBottom, tip, hookFraction);
   ctx.stroke();
   ctx.restore();
 
-  return ctx.getImageData(0, 0, FIELD_W, FIELD_H);
+  return ctx.getImageData(0, 0, fieldW, fieldH);
 }
 
-export function ContactParticles({ containerRef }: { containerRef: React.RefObject<HTMLDivElement | null> }) {
+export function ContactParticles({
+  containerRef,
+  stageRef,
+}: {
+  containerRef: React.RefObject<HTMLDivElement | null>;
+  stageRef?: React.RefObject<HTMLDivElement | null>;
+}) {
   const canvasContainerRef = useRef<HTMLDivElement>(null);
+  const isPreview = useIsPreview();
+  const isPreviewActive = useIsPreviewActive();
+  const isPreviewActiveRef = useRef(isPreviewActive);
+  isPreviewActiveRef.current = isPreviewActive;
 
   useEffect(() => {
     const mountEl = canvasContainerRef.current;
@@ -170,7 +184,7 @@ export function ContactParticles({ containerRef }: { containerRef: React.RefObje
     try {
       renderer = new THREE.WebGLRenderer({
         canvas,
-        antialias: true,
+        antialias: !isPreview,
         alpha: true,
         powerPreference: "high-performance",
         stencil: false,
@@ -190,22 +204,47 @@ export function ContactParticles({ containerRef }: { containerRef: React.RefObje
 
     let width = container.offsetWidth;
     let height = container.offsetHeight;
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    const pixelRatio = isPreview ? 0.55 : Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = width;
     canvas.height = height;
-    renderer.setSize(width, height, false);
     renderer.setPixelRatio(pixelRatio);
+    renderer.setSize(width, height, false);
 
+    const BASE_CAMERA_Z = 8.8;
+    const stageEl = stageRef?.current;
+    const getStageHeight = () =>
+      stageEl && stageEl.offsetHeight > 0 ? stageEl.offsetHeight : height;
+
+    const stageHeight = getStageHeight();
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 1000);
-    camera.position.z = 8.8;
+    // Scale camera distance by (height / stageHeight) so 1 world unit (and the
+    // central { } braces) stays the exact same pixel size on screen as when the
+    // container only covered the Contact stage, while expanding the visible
+    // frustum vertically to fit the top particle runway.
+    camera.position.z = BASE_CAMERA_Z * (height / Math.max(stageHeight, 1));
+
+    // Compute coordinate field dimensions from the camera frustum so Poisson-disk
+    // sampling generates additional particles all the way to the left, right, and
+    // top edges (while keeping HALF_W = 450 so nothing is stretched or enlarged).
+    const effectiveW = Math.max(width, window.innerWidth || 0, 1440);
+    const effectiveH = Math.max(height, 360);
+    const aspect = effectiveW / effectiveH;
+    const visibleWorldH = 2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360);
+    const pxPerWorldUnit = HALF_W / 5; // mesh.scale is 5 world units per HALF_W pixels
+    const visibleFieldW = visibleWorldH * aspect * pxPerWorldUnit;
+    const visibleFieldH = visibleWorldH * pxPerWorldUnit;
+    const fieldW = Math.max(BRACE_REF_W, Math.ceil(visibleFieldW * 1.08));
+    const fieldH = Math.max(BRACE_REF_H, Math.ceil(visibleFieldH * 1.06));
+    const halfFieldW = fieldW / 2;
+    const halfFieldH = fieldH / 2;
 
     // --- Rest positions: Poisson-disk sampled, fixed density ---
     const minDistance = mapRange(DENSITY, 0, 300, 10, 2);
     const maxDistance = mapRange(DENSITY, 0, 300, 11, 3);
-    const restPds = new PoissonDiskSampling({ shape: [FIELD_W, FIELD_H], minDistance, maxDistance, tries: 20 });
+    const restPds = new PoissonDiskSampling({ shape: [fieldW, fieldH], minDistance, maxDistance, tries: 20 });
     const restPoints = restPds.fill() as number[][];
-    const count = restPoints.length;
+    const count = Math.min(restPoints.length, TEX_SIZE * TEX_SIZE);
 
     const posArray = new Float32Array(TEX_SIZE * TEX_SIZE * 4);
     // Nearest/target positions start out equal to rest positions — particles
@@ -218,8 +257,8 @@ export function ContactParticles({ containerRef }: { containerRef: React.RefObje
     const nearestArray = new Float32Array(TEX_SIZE * TEX_SIZE * 4);
     for (let i = 0; i < count; i++) {
       const o = i * 4;
-      const nx = (restPoints[i][0] - HALF_W) * (1 / HALF_W);
-      const ny = (restPoints[i][1] - FIELD_H / 2) * (1 / HALF_W);
+      const nx = (restPoints[i][0] - halfFieldW) * (1 / HALF_W);
+      const ny = (restPoints[i][1] - halfFieldH) * (1 / HALF_W);
       posArray[o + 0] = nx;
       posArray[o + 1] = ny;
       posArray[o + 2] = 0;
@@ -236,23 +275,31 @@ export function ContactParticles({ containerRef }: { containerRef: React.RefObje
 
     // --- Target positions: shape-density-weighted Poisson + nearest-match,
     // computed off-thread ---
-    const shapeData = rasterizeBraces();
-    const shapeAlpha = new Uint8ClampedArray(FIELD_W * FIELD_H);
-    for (let p = 0; p < FIELD_W * FIELD_H; p++) shapeAlpha[p] = shapeData.data[p * 4 + 3];
+    const stageCenterCssY = stageEl
+      ? stageEl.offsetTop + stageEl.offsetHeight * 0.5
+      : height * 0.5;
+    const offsetCssY = stageCenterCssY - height * 0.5;
+    const braceCenterFieldY =
+      halfFieldH + (height > 0 ? (offsetCssY / height) * visibleFieldH : 0);
+    const centerYRatio = braceCenterFieldY / fieldH;
+    const braceCenterYNorm = (braceCenterFieldY - halfFieldH) / HALF_W;
+    const shapeData = rasterizeBraces(fieldW, fieldH, centerYRatio);
+    const shapeAlpha = new Uint8ClampedArray(fieldW * fieldH);
+    for (let p = 0; p < fieldW * fieldH; p++) shapeAlpha[p] = shapeData.data[p * 4 + 3];
 
     const nearestWorker = new Worker(new URL("../lib/contact-particles-worker.ts", import.meta.url));
     nearestWorker.onmessage = (e: MessageEvent<{ nearest: Float32Array }>) => {
       const nearest = e.data.nearest;
       for (let i = 0; i < count; i++) {
         const o = i * 4;
-        nearestArray[o + 0] = (nearest[i * 2] - HALF_W) * (1 / HALF_W);
-        nearestArray[o + 1] = (nearest[i * 2 + 1] - FIELD_H / 2) * (1 / HALF_W);
+        nearestArray[o + 0] = (nearest[i * 2] - halfFieldW) * (1 / HALF_W);
+        nearestArray[o + 1] = (nearest[i * 2 + 1] - halfFieldH) * (1 / HALF_W);
       }
       posNearestTex.needsUpdate = true;
       nearestWorker.terminate();
     };
     nearestWorker.postMessage(
-      { restPoints, shapeAlpha, width: FIELD_W, height: FIELD_H, density: DENSITY },
+      { restPoints: restPoints.slice(0, count), shapeAlpha, width: fieldW, height: fieldH, density: DENSITY },
       { transfer: [shapeAlpha.buffer] }
     );
 
@@ -385,6 +432,7 @@ export function ContactParticles({ containerRef }: { containerRef: React.RefObje
 
     const PARTICLES_SCALE = 0.6;
     let particleScale = (width / pixelRatio / 2000) * PARTICLES_SCALE;
+    const halfFieldHNorm = halfFieldH / HALF_W;
 
     const renderMaterial = new THREE.ShaderMaterial({
       uniforms: {
@@ -400,6 +448,9 @@ export function ContactParticles({ containerRef }: { containerRef: React.RefObje
         uParticleScale: { value: particleScale },
         uPixelRatio: { value: pixelRatio },
         uColorScheme: { value: THEME_COLORS[initialTheme].scheme },
+        uHalfFieldHNorm: { value: halfFieldHNorm },
+        uBraceCenterYNorm: { value: braceCenterYNorm },
+        uScrollFill: { value: isPreview ? 1.0 : 0.25 },
       },
       vertexShader: /* glsl */ `
         precision highp float;
@@ -410,6 +461,9 @@ export function ContactParticles({ containerRef }: { containerRef: React.RefObje
         uniform int uColorScheme;
         uniform float uIsHovering;
         uniform float uPulseProgress;
+        uniform float uHalfFieldHNorm;
+        uniform float uBraceCenterYNorm;
+        uniform float uScrollFill;
 
         varying float vVelocity;
         varying vec2 vLocalPos;
@@ -420,27 +474,52 @@ export function ContactParticles({ containerRef }: { containerRef: React.RefObje
         void main() {
           vec4 pos = texture2D(uPosition, uv);
 
-          float noiseX = snoise(vec3(vec2(pos.xy * 10.), uTime * .2 + 100.));
-          float noiseY = snoise(vec3(vec2(pos.xy * 10.), uTime * .2));
+          // Normalized vertical coordinate: 0.0 at the top of the transition gap
+          // right below #skills, 1.0 at the bottom of #contact (since mesh.scale.y < 0).
+          float normY = clamp((pos.y + uHalfFieldHNorm) / (2.0 * uHalfFieldHNorm), 0.0, 1.0);
+          float pSeed = fract(sin(dot(uv, vec2(12.9898, 78.233))) * 43758.5453);
+
+          // Progressive particle density ramp across the top transition gap:
+          // starts sparse at the top of the runway and smoothly fills in more and
+          // more particles both downward in space and as the user scrolls down.
+          float spatialRamp = smoothstep(0.01, 0.26, normY);
+          float scrollBoost = mix(0.35, 1.0, uScrollFill);
+          float fillThreshold = mix(spatialRamp * scrollBoost, 1.0, smoothstep(0.18, 0.30, normY));
+          float gapGate = smoothstep(pSeed - 0.07, pSeed + 0.07, fillThreshold);
+
+          vScale = pos.z * gapGate;
+
+          // Early vertex cull for particles in the dark phase of their twinkle cycle
+          // or gated out in the top transition gap (skips all 4 3D simplex noise calls)
+          if (vScale <= 0.1) {
+            gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+            gl_PointSize = 0.0;
+            vVelocity = 0.0;
+            vLocalPos = vec2(0.0);
+            return;
+          }
+
           float noiseX2 = snoise(vec3(vec2(pos.xy * .5), uTime * .15 + 45.));
           float noiseY2 = snoise(vec3(vec2(pos.xy * .5), uTime * .15 + 87.));
 
-          float cDist = length(pos.xy);
+          vec2 pulseOrigin = vec2(0.0, uBraceCenterYNorm);
+          float cDist = length(pos.xy - pulseOrigin);
           float progress = uPulseProgress;
           float t = smoothstep(progress - .25, progress, cDist) - smoothstep(progress, progress + .25, cDist);
           t *= smoothstep(1., .0, cDist);
-          pos.xy *= 1. + (t * .02);
+          pos.xy = pulseOrigin + (pos.xy - pulseOrigin) * (1. + (t * .02));
 
-          float dist = smoothstep(0., 0.9, pos.w);
-          dist = mix(0., dist, uIsHovering);
-
-          pos.y += noiseY * 0.005 * dist;
-          pos.x += noiseX * 0.005 * dist;
+          float dist = smoothstep(0., 0.9, pos.w) * uIsHovering;
+          if (dist > 0.001) {
+            float noiseX = snoise(vec3(vec2(pos.xy * 10.), uTime * .2 + 100.));
+            float noiseY = snoise(vec3(vec2(pos.xy * 10.), uTime * .2));
+            pos.y += noiseY * 0.005 * dist;
+            pos.x += noiseX * 0.005 * dist;
+          }
           pos.y += noiseY2 * 0.02;
           pos.x += noiseX2 * 0.02;
 
           vVelocity = pos.w;
-          vScale = pos.z;
           vLocalPos = pos.xy;
           vec4 viewSpace = modelViewMatrix * vec4(vec3(pos.xy, 0.), 1.0);
           gl_Position = projectionMatrix * viewSpace;
@@ -448,7 +527,7 @@ export function ContactParticles({ containerRef }: { containerRef: React.RefObje
           float minScale = .25;
           minScale += float(uColorScheme) * .75;
 
-          gl_PointSize = ((vScale * 7.) * (uPixelRatio * 0.5) * uParticleScale) + (minScale * uPixelRatio);
+          gl_PointSize = (((vScale * 7.) * (uPixelRatio * 0.5) * uParticleScale) + (minScale * uPixelRatio)) * gapGate;
         }
       `,
       // Their fragment shader computes an sdRoundBox value but never uses it
@@ -498,6 +577,7 @@ export function ContactParticles({ containerRef }: { containerRef: React.RefObje
 
     // Hover is fast (0.5s, power3.out) — matching the real component, not a
     // multi-second buildup. `pushProgress` drives a brief radial pulse.
+    const hoverTarget = stageRef?.current ?? container;
     let hoverTween: gsap.core.Tween | null = null;
     let pushTween: gsap.core.Tween | null = null;
     function onEnter() {
@@ -512,29 +592,63 @@ export function ContactParticles({ containerRef }: { containerRef: React.RefObje
       pushTween?.kill();
       pushTween = gsap.fromTo(state, { pushProgress: 0 }, { pushProgress: 1, duration: 2, ease: "power2.out" });
     }
-    container.addEventListener("pointerenter", onEnter);
-    container.addEventListener("pointerleave", onLeave);
+    if (!isPreview) {
+      hoverTarget.addEventListener("pointerenter", onEnter);
+      hoverTarget.addEventListener("pointerleave", onLeave);
+    }
 
     function onThemeChange(e: Event) {
       const theme = (e as CustomEvent<Theme>).detail;
       const palette = THEME_COLORS[theme];
       (renderMaterial.uniforms.uColor1.value as THREE.Color).set(palette.color1);
       (renderMaterial.uniforms.uColor2.value as THREE.Color).set(palette.color2);
-      (renderMaterial.uniforms.uColor3.value as THREE.Color).set(palette.color3);
+      (renderMaterial.uniforms.uColor3.value as THREE.Color).set(palette.scheme ? palette.color3 : palette.color3);
       renderMaterial.uniforms.uColorScheme.value = palette.scheme;
     }
     window.addEventListener(THEME_CHANGE_EVENT, onThemeChange);
+
+    let visible = true;
+    let targetScrollFill = isPreview ? 1.0 : 0.25;
+    let currentScrollFill = targetScrollFill;
+    function updateScrollFill() {
+      if (isPreview || !visible || !container) return;
+      const rect = container.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      // Progress from 0 when the top of the transition gap enters the bottom of
+      // the viewport, to 1 as the Contact stage approaches full view.
+      const raw = (vh - rect.top) / (vh * 0.85);
+      targetScrollFill = Math.max(0, Math.min(1, raw));
+    }
+    if (!isPreview) {
+      updateScrollFill();
+      window.addEventListener("scroll", updateScrollFill, { passive: true });
+    }
 
     const startTime = performance.now();
 
     function frame() {
       const now = (performance.now() - startTime) / 1000;
 
-      particleScale = (width / pixelRatio / 2000) * PARTICLES_SCALE;
+      if (isPreview) {
+        state.hoverProgress = 0.65 + 0.35 * Math.sin(now * 1.2);
+      } else {
+        currentScrollFill += (targetScrollFill - currentScrollFill) * 0.08;
+        renderMaterial.uniforms.uScrollFill.value = currentScrollFill;
+      }
+
+      const audio = getAudioEnergy();
+      const effectiveHover = Math.min(
+        1,
+        state.hoverProgress + audio.bass * 0.65
+      );
+      particleScale =
+        (width / pixelRatio / 2000) *
+        PARTICLES_SCALE *
+        (1 + audio.bass * 0.22);
 
       simMaterial.uniforms.uPosition.value = everRendered ? rt1.texture : posTex;
       simMaterial.uniforms.uTime.value = now;
-      simMaterial.uniforms.uIsHovering.value = state.hoverProgress;
+      simMaterial.uniforms.uIsHovering.value = effectiveHover;
 
       renderer.setRenderTarget(rt2);
       renderer.render(simScene, simCamera);
@@ -543,7 +657,7 @@ export function ContactParticles({ containerRef }: { containerRef: React.RefObje
       renderMaterial.uniforms.uPosition.value = everRendered ? rt2.texture : posTex;
       renderMaterial.uniforms.uTime.value = now;
       renderMaterial.uniforms.uParticleScale.value = particleScale;
-      renderMaterial.uniforms.uIsHovering.value = state.hoverProgress;
+      renderMaterial.uniforms.uIsHovering.value = effectiveHover;
       renderMaterial.uniforms.uPulseProgress.value = state.pushProgress;
 
       renderer.setRenderTarget(null);
@@ -558,10 +672,11 @@ export function ContactParticles({ containerRef }: { containerRef: React.RefObje
     }
 
     let raf = 0;
-    let visible = true;
     function loop() {
       raf = requestAnimationFrame(loop);
-      if (visible) frame();
+      if (visible && (!isPreview || isPreviewActiveRef.current)) {
+        frame();
+      }
     }
 
     const observer = new IntersectionObserver(
@@ -579,10 +694,12 @@ export function ContactParticles({ containerRef }: { containerRef: React.RefObje
       canvas.width = width;
       canvas.height = height;
       renderer.setSize(width, height, false);
+      camera.position.z = BASE_CAMERA_Z * (height / Math.max(getStageHeight(), 1));
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderMaterial.uniforms.uRez.value = new THREE.Vector2(width, height);
       renderMaterial.uniforms.uPixelRatio.value = pixelRatio;
+      updateScrollFill();
     }
     window.addEventListener("resize", resize);
     // Catches content-driven size changes (e.g. a late font-load reflow
@@ -591,6 +708,7 @@ export function ContactParticles({ containerRef }: { containerRef: React.RefObje
     // the viewport.
     const resizeObserver = new ResizeObserver(() => resize());
     resizeObserver.observe(container);
+    if (stageEl) resizeObserver.observe(stageEl);
 
     loop();
 
@@ -603,8 +721,11 @@ export function ContactParticles({ containerRef }: { containerRef: React.RefObje
       pushTween?.kill();
       window.removeEventListener("resize", resize);
       window.removeEventListener(THEME_CHANGE_EVENT, onThemeChange);
-      container.removeEventListener("pointerenter", onEnter);
-      container.removeEventListener("pointerleave", onLeave);
+      if (!isPreview) {
+        window.removeEventListener("scroll", updateScrollFill);
+        hoverTarget.removeEventListener("pointerenter", onEnter);
+        hoverTarget.removeEventListener("pointerleave", onLeave);
+      }
       geometry.dispose();
       renderMaterial.dispose();
       simMaterial.dispose();
@@ -615,7 +736,7 @@ export function ContactParticles({ containerRef }: { containerRef: React.RefObje
       renderer.dispose();
       if (canvas.parentElement) canvas.parentElement.removeChild(canvas);
     };
-  }, [containerRef]);
+  }, [containerRef, stageRef, isPreview]);
 
   return <div ref={canvasContainerRef} className="pointer-events-none absolute inset-0" aria-hidden="true" />;
 }

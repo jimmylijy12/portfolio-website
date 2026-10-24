@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { ArrowDownIcon } from "@/components/icons";
 import { RingParticles } from "@/components/ring-particles";
+import { ScrambleText } from "@/components/scramble-text";
 import { site } from "@/lib/site";
 
 const container = {
@@ -40,21 +41,24 @@ export function Hero() {
         variants={container}
         initial="hidden"
         animate="show"
-        className="relative z-10 flex max-w-2xl flex-col items-center text-center"
+        className="relative z-10 flex max-w-4xl flex-col items-center text-center"
       >
         <motion.p
           variants={item}
-          className="mb-5 font-mono text-xs uppercase tracking-[0.2em] text-accent"
+          className="mb-6 select-none font-mono text-xs uppercase tracking-[0.22em] text-accent sm:text-sm"
         >
           {site.role}
         </motion.p>
         <motion.h1
           variants={item}
-          className="text-5xl font-[450] tracking-tight text-foreground sm:text-6xl md:text-7xl lg:text-[80px] lg:leading-[88px]"
+          className="select-none text-6xl font-medium tracking-[-0.03em] text-foreground sm:text-7xl md:text-8xl lg:text-[108px] lg:leading-[1.04]"
         >
-          {site.name}
+          <ScrambleText text={site.name} scrambleOnHold />
         </motion.h1>
-        <motion.p variants={item} className="mt-6 max-w-md text-balance text-lg text-muted">
+        <motion.p
+          variants={item}
+          className="mt-7 max-w-lg text-balance text-lg text-muted sm:text-xl"
+        >
           {site.tagline}
         </motion.p>
         <motion.div variants={item} className="mt-10 flex items-center gap-4">
@@ -63,14 +67,14 @@ export function Hero() {
             onClick={(e) => smoothScrollTo(e, "#projects")}
             className="rounded-full bg-foreground px-6 py-3 text-sm font-medium text-background transition-transform hover:scale-[1.03] active:scale-[0.98]"
           >
-            View projects
+            <ScrambleText text="View projects" />
           </a>
           <a
             href="#contact"
             onClick={(e) => smoothScrollTo(e, "#contact")}
             className="rounded-full border border-border px-6 py-3 text-sm font-medium text-foreground transition-colors hover:border-accent hover:text-accent"
           >
-            Get in touch
+            <ScrambleText text="Get in touch" />
           </a>
         </motion.div>
       </motion.div>

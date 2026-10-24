@@ -4,7 +4,7 @@ export const site = {
   role: "Year 2 CS @ NUS",
   tagline: "I build games, apps, and the odd trip planner.",
   email: "jimmylijy12@gmail.com",
-  github: "https://github.com/JimmyIsAwesome12",
+  github: "https://github.com/jimmylijy12",
   linkedin: "https://www.linkedin.com/in/junyu-li-7349a03ab/",
 };
 
