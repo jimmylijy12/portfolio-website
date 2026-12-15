@@ -569,14 +569,14 @@ export const projects: Project[] = [
       {
         heading: "Designing a Feed: TikTok's Pacing, a Newsroom's Voice",
         image: {
-          src: "/projects/hivemind/feed.jpg",
+          src: "/projects/hivemind/feed-v103.jpg",
           width: 800,
           height: 1739,
-          alt: "HiveMind feed showing a full-screen news card with a headline, summary, and an opinion poll",
+          alt: "HiveMind story card: a photo, a short AI summary of ESA's Gaia mission, and a yes-or-no poll on its next data release",
           compact: true,
         },
         body: [
-          "Getting the main feed to look like what I had in mind was the hardest design problem in the app, harder than any of the backend work. I looked at a lot of different apps before landing on what it is now: a hybrid of TikTok's full-screen, one-thing-at-a-time pacing and a news app's actual voice and layout, image up top, headline and summary below, a right-hand action rail for like, comment, bookmark, and share.",
+          "Getting the main feed to look like what I had in mind was the hardest design problem in the app, harder than any of the backend work. I looked at a lot of different apps before landing on what it is now: a hybrid of TikTok's full-screen, one-thing-at-a-time pacing and a news app's actual voice and layout, image up top, headline and summary below, then a row of actions: like, comment, bookmark, share, Ask, and Read for the original article.",
           "Every card that has a prediction attached shows it inline, right under the summary, as a two-option pill the reader can vote on without leaving the card. That's deliberate: the prediction is framed as part of the same thought as the article, not a separate feature bolted underneath it.",
         ],
       },
@@ -619,10 +619,10 @@ export const projects: Project[] = [
       {
         heading: "Predictions, Not Just Headlines",
         image: {
-          src: "/projects/hivemind/predictions.png",
+          src: "/projects/hivemind/predictions-v103.jpg",
           width: 800,
-          height: 1739,
-          alt: "HiveMind predictions tab showing versus and prediction questions ranked by vote count, with live percentage bars",
+          height: 1738,
+          alt: "HiveMind predictions tab listing yes-or-no questions about upcoming events, filterable by topic",
           compact: true,
         },
         body: [
@@ -638,10 +638,10 @@ export const projects: Project[] = [
       {
         heading: "Search and What's Trending",
         image: {
-          src: "/projects/hivemind/search-trending.jpg",
+          src: "/projects/hivemind/search-v103.jpg",
           width: 800,
-          height: 1739,
-          alt: "HiveMind search tab showing category shortcuts and a trending grid of recent articles",
+          height: 1738,
+          alt: "HiveMind search tab with a Today in 5 shortcut, category chips and a trending grid of recent stories",
           compact: true,
         },
         body: [
@@ -798,7 +798,7 @@ export const projects: Project[] = [
       { label: "Pipeline", value: "71 RSS feeds, 12 categories, ~$0.012 per article" },
       { label: "Result", value: "On the App Store (v1.0.3), with a RevenueCat subscription" },
     ],
-    screens: ["/projects/hivemind/predictions.png", "/projects/hivemind/feed.jpg", "/projects/hivemind/search-trending.jpg"],
+    screens: ["/projects/hivemind/predictions-v103.jpg", "/projects/hivemind/feed-v103.jpg", "/projects/hivemind/search-v103.jpg"],
   },
   {
     slug: "platescan",
