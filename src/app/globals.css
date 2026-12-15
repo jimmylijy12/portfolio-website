@@ -128,3 +128,10 @@ body {
     animation: none !important;
   }
 }
+
+/* Keyboard focus: a clear amber ring on anything focusable, shown only for
+   keyboard navigation (not mouse clicks). */
+:where(a, button, [role="button"], input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}

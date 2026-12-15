@@ -7,7 +7,7 @@ export const site = {
   tagline: "I build apps people use, and games people rage-quit.",
   email: "jimmylijy12@gmail.com",
   github: "https://github.com/jimmylijy12",
-  linkedin: "https://www.linkedin.com/in/junyu-li-7349a03ab/",
+  linkedin: "https://www.linkedin.com/in/jimmy-li-junyu/",
   /** Shown in the footer. Bump it when the content changes. */
   updated: "December 2026",
 };
@@ -542,10 +542,10 @@ export const projects: Project[] = [
   },
   {
     slug: "hivemind",
-    title: "HiveMind: News & Predictions",
+    title: "HiveMind: News Summary & Polls",
     category: "Mobile App",
     description:
-      "A distraction-free news app. One full-screen story at a time: swipe to move on, vote on predictions tied to each story, and see how your read compares to thousands of others.",
+      "A distraction-free news app. One full-screen story at a time: swipe to move on, vote on predictions tied to each story, and see how your read compares with everyone else's.",
     longDescription: [
       "HiveMind presents news as one full-screen story at a time, swipe to move on, with no sidebar and no recommended rabbit holes to fall into.",
     ],
@@ -783,6 +783,7 @@ export const projects: Project[] = [
     links: [
       { label: "Website", href: "https://www.hivemindnews.xyz/" },
       { label: "App Store", href: "https://apps.apple.com/us/app/hivemind-news-predictions/id6784940498" },
+      { label: "Code", href: "https://github.com/jimmylijy12/hivemind" },
     ],
     images: [{ src: "/projects/hivemind/1-website.png", width: 1440, height: 900 }],
     highlight: "On the App Store · 71 feeds, ~$0.012 per article",
@@ -798,7 +799,7 @@ export const projects: Project[] = [
   },
   {
     slug: "platescan",
-    title: "PlateScan: Calorie Counter",
+    title: "PlateScan: AI Calorie Counter",
     category: "iOS App",
     description:
       "Point your camera at a meal, get an instant nutrition estimate. Native iOS app with barcode scanning, macro goals, and Apple Health integration that turns tracking into a five-second habit.",
@@ -830,7 +831,7 @@ export const projects: Project[] = [
           compact: true,
         },
         body: [
-          "Every other project I'd built that needed an AI model used DeepSeek, mostly for its cost. PlateScan needed an actual vision model, one that could look at a photo and reason about what's on the plate, so I moved to Anthropic's API and used Claude Haiku specifically for the food-scanning call.",
+          "Every other project I'd built that needed an AI model used DeepSeek, mostly for its cost. PlateScan needed an actual vision model, one that could look at a photo and reason about what's on the plate, so I moved to Anthropic's API. Scanning started on Claude Haiku for cost, and in December I moved it to Claude Opus 5.5, which reads a photo far more accurately even at its lowest effort setting, so a scan still takes only a few seconds. The weekly coach stays on Haiku: three short notes from a handful of numbers, once a week, doesn't need the bigger model.",
           "Getting a vision model to reliably return structured nutrition data turned out to be its own project. Early on it would sometimes fail outright, or return a response that looked complete but was missing fields, or run out of the tokens it was given mid-response. Making that reliable meant retrying failed calls, raising the token budget, and eventually rethinking how much I could actually trust the model's own schema promises.",
         ],
       },
@@ -853,7 +854,7 @@ export const projects: Project[] = [
         },
         body: [
           "The tool schema sent to Claude marks calories, protein, fiber, sugar, sodium, and the rest as required fields, and I initially trusted that completely: the Swift model decoded them as plain non-optional properties, so a missing field would throw loudly rather than silently show zero. That assumption turned out to be wrong. A model's declared schema is a hint to steer its output, not a validated contract, and real scans came back missing fiber, sugar, or sodium while still returning a 200 OK, which hard-failed every one of those scans with a generic error.",
-          "The real fix had two parts. Server-side, switching the tool call to strict mode makes the schema an actual guarantee instead of a suggestion, so the model's output is now constrained to match it. Client-side, the three micronutrients decode with a default of zero if they're ever absent instead of throwing, while calories, the three macros, and the ingredient list stay hard-required, since a response missing any of those really is broken and should fail loudly. Trusting a model's own claims about its output, without a fallback for when it's wrong, was the mistake.",
+          "The real fix had two parts. Server-side, the request now uses structured outputs, which makes the schema an actual guarantee instead of a suggestion, so the model's output is constrained to match it. Client-side, the three micronutrients decode with a default of zero if they're ever absent instead of throwing, while calories, the three macros, and the ingredient list stay hard-required, since a response missing any of those really is broken and should fail loudly. Trusting a model's own claims about its output, without a fallback for when it's wrong, was the mistake.",
         ],
       },
       {
@@ -941,7 +942,7 @@ export const projects: Project[] = [
           title: "What held up building this one",
           items: [
             "Native was worth the platform lock-in. The ruler slider and the Liquid Glass tab bar are the reason this exists as a Swift app instead of an Expo one.",
-            "A model's declared output schema is a hint, not a guarantee, until you make it one. Strict mode on the server and a lenient decoder on the client both exist because trusting the schema alone once caused real, silent scan failures.",
+            "A model's declared output schema is a hint, not a guarantee, until you make it one. Structured outputs on the server and a lenient decoder on the client both exist because trusting the schema alone once caused real, silent scan failures.",
             "A thin server proxy is cheap insurance twice over: it keeps the API key off the client, and it's the one place that can rate-limit cost before a single bad actor (or a single bug) turns into a large model bill.",
           ],
         },
@@ -954,7 +955,7 @@ export const projects: Project[] = [
           headers: ["Layer", "Technology"],
           rows: [
             ["App", "Swift, SwiftUI"],
-            ["AI", "Claude Haiku: photo scanning, Describe Food, and the weekly coach (Anthropic API)"],
+            ["AI", "Claude Opus 5.5 for photo scanning and Describe Food; Claude Haiku 5.5 for the weekly coach"],
             ["Backend", "Supabase Edge Functions (Deno), Postgres"],
             ["Auth", "Supabase Auth (email/password), Sign in with Apple"],
             ["Barcode data", "Open Food Facts API"],
@@ -978,7 +979,10 @@ export const projects: Project[] = [
     ],
     stack: ["Swift", "SwiftUI", "Claude", "Supabase", "Apple", "RevenueCat"],
     tags: ["Swift", "SwiftUI", "iOS"],
-    links: [{ label: "App Store", href: "https://apps.apple.com/us/app/platescan-calorie-counter/id6791171094" }],
+    links: [
+      { label: "App Store", href: "https://apps.apple.com/us/app/platescan-calorie-counter/id6791171094" },
+      { label: "Code samples", href: "https://github.com/jimmylijy12/platescan" },
+    ],
     images: [{ src: "/projects/platescan/1-appstore.png", width: 1440, height: 900 }],
     featured: true,
     highlight: "On the App Store · ~100 users, grown organically",
@@ -1127,7 +1131,10 @@ export const projects: Project[] = [
     ],
     stack: ["Godot", "GDScript"],
     tags: ["Godot", "Pixel Art", "HTML5"],
-    links: [{ label: "Play on itch.io", href: "https://j12-j12.itch.io/momo-the-curse" }],
+    links: [
+      { label: "Play on itch.io", href: "https://j12-j12.itch.io/momo-the-curse" },
+      { label: "Code", href: "https://github.com/jimmylijy12/momo-the-curse" },
+    ],
     images: [{ src: "/projects/momo-the-curse/1-screenshot.png", width: 3456, height: 2234 }],
     highlight: "Free to play in your browser",
     summary:
@@ -1448,7 +1455,10 @@ export const projects: Project[] = [
     ],
     stack: ["Next.js", "TypeScript", "React", "Tailwind CSS", "Clerk", "Supabase", "Stripe", "Sentry", "Vercel"],
     tags: ["Next.js", "TypeScript", "Stripe"],
-    links: [{ label: "Visit site", href: "https://daily-log.app" }],
+    links: [
+      { label: "Visit site", href: "https://daily-log.app" },
+      { label: "Code", href: "https://github.com/jimmylijy12/dailylog" },
+    ],
     images: [{ src: "/projects/dailylog/hero.jpg", width: 1400, height: 875 }],
     highlight: "Live SaaS · solo build",
     summary:
