@@ -2,16 +2,17 @@
 
 import { motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { NavPreview, type NavSectionHref } from "@/components/nav-preview";
 import { ScrambleText } from "@/components/scramble-text";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { playClickPop, playHoverTick } from "@/lib/audio";
 import { site } from "@/lib/site";
 
+type NavSectionHref = "#about" | "#projects" | "#skills" | "#contact";
+
 const links: { label: string; href: NavSectionHref }[] = [
   { label: "About", href: "#about" },
   { label: "Projects", href: "#projects" },
-  { label: "Skills", href: "#skills" },
+  { label: "Stack", href: "#skills" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -35,46 +36,37 @@ export function Nav() {
   const itemRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
   const [activeHref, setActiveHref] = useState<NavSectionHref | null>(null);
   const [litHref, setLitHref] = useState<NavSectionHref | null>(null);
-  const [hoveredHref, setHoveredHref] = useState<NavSectionHref | null>(null);
-  const [previewOffsetX, setPreviewOffsetX] = useState(0);
   const isBarHoveredRef = useRef(false);
 
-  const movePillTo = useCallback((el: HTMLElement | null, immediate = false) => {
-    const pill = pillRef.current;
-    const menu = menuRef.current;
-    if (!pill || !menu || !el) return;
+  const movePillTo = useCallback(
+    (el: HTMLElement | null, immediate = false) => {
+      const pill = pillRef.current;
+      const menu = menuRef.current;
+      if (!pill || !menu || !el) return;
 
-    const itemRect = el.getBoundingClientRect();
-    const menuRect = menu.getBoundingClientRect();
-    const x = Math.round(itemRect.left - menuRect.left);
-    const w = Math.round(itemRect.width);
-    const wasHidden = pill.style.opacity !== "1";
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const itemRect = el.getBoundingClientRect();
+      const menuRect = menu.getBoundingClientRect();
+      const x = Math.round(itemRect.left - menuRect.left);
+      const w = Math.round(itemRect.width);
+      const wasHidden = pill.style.opacity !== "1";
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
 
-    if (immediate || reduceMotion || wasHidden) {
-      pill.style.transition = "none";
-      pill.style.transform = `translateX(${x}px)`;
-      pill.style.width = `${w}px`;
-      void pill.offsetWidth;
-      pill.style.transition = "";
-      pill.style.opacity = "1";
-    } else {
-      pill.style.transform = `translateX(${x}px)`;
-      pill.style.width = `${w}px`;
-    }
-  }, []);
-
-  const updatePreviewOffset = useCallback((el: HTMLElement | null) => {
-    const nav = navRef.current;
-    if (!nav || !el) return;
-    const navRect = nav.getBoundingClientRect();
-    const itemRect = el.getBoundingClientRect();
-    const navCenter = navRect.left + navRect.width / 2;
-    const itemCenter = itemRect.left + itemRect.width / 2;
-    // Gently shift the dropdown toward the hovered link (clamped so it stays centered under the compact pill)
-    const rawDelta = (itemCenter - navCenter) * 0.55;
-    setPreviewOffsetX(Math.round(Math.max(-90, Math.min(90, rawDelta))));
-  }, []);
+      if (immediate || reduceMotion || wasHidden) {
+        pill.style.transition = "none";
+        pill.style.transform = `translateX(${x}px)`;
+        pill.style.width = `${w}px`;
+        void pill.offsetWidth;
+        pill.style.transition = "";
+        pill.style.opacity = "1";
+      } else {
+        pill.style.transform = `translateX(${x}px)`;
+        pill.style.width = `${w}px`;
+      }
+    },
+    [],
+  );
 
   const hidePill = useCallback(() => {
     const pill = pillRef.current;
@@ -164,12 +156,11 @@ export function Nav() {
         className="pointer-events-auto relative flex w-fit max-w-full items-center gap-4 rounded-full border border-foreground/[0.09] bg-background/35 px-3.5 py-1.5 shadow-[0_8px_28px_rgba(15,23,42,0.06)] backdrop-blur-md sm:gap-6 sm:px-5 sm:py-1.5 dark:border-white/[0.11] dark:bg-white/[0.035] dark:shadow-[0_8px_28px_rgba(0,0,0,0.34)]"
       >
         <a
-          href="/#top"
+          href="#top"
           onClick={(e) => {
-            setHoveredHref(null);
             smoothScrollTo(e, "#top");
           }}
-          className="pl-1 font-mono text-xs font-semibold tracking-tight text-foreground sm:text-sm"
+          className="hidden pl-1 font-mono text-xs font-semibold tracking-tight text-foreground min-[440px]:inline sm:text-sm"
         >
           <ScrambleText text={site.shortName} />
         </a>
@@ -179,7 +170,6 @@ export function Nav() {
             ref={menuRef}
             onPointerLeave={() => {
               isBarHoveredRef.current = false;
-              setHoveredHref(null);
               restPill();
             }}
             className="relative flex items-center gap-0.5 sm:gap-1"
@@ -201,28 +191,22 @@ export function Nav() {
                     href={`/${link.href}`}
                     onClick={(e) => {
                       playClickPop();
-                      setHoveredHref(null);
                       smoothScrollTo(e, link.href);
                     }}
                     onPointerEnter={(e) => {
                       playHoverTick();
                       isBarHoveredRef.current = true;
                       setLitHref(link.href);
-                      setHoveredHref(link.href);
                       movePillTo(e.currentTarget);
-                      updatePreviewOffset(e.currentTarget);
                     }}
                     onFocus={(e) => {
                       setLitHref(link.href);
-                      setHoveredHref(link.href);
                       movePillTo(e.currentTarget);
-                      updatePreviewOffset(e.currentTarget);
                     }}
-                    onBlur={() => {
-                      setHoveredHref(null);
-                    }}
-                    className={`inline-flex items-center rounded-full px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.13em] transition-colors duration-200 sm:px-3 sm:py-1.5 sm:text-xs ${
-                      isLit ? "text-foreground" : "text-muted hover:text-foreground"
+                    className={`inline-flex items-center rounded-full px-2 py-1 font-mono text-[12px] lowercase min-[440px]:px-2.5 transition-colors sm:text-[13px] duration-200 sm:px-3 sm:py-1.5 ${
+                      isLit
+                        ? "text-foreground"
+                        : "text-muted hover:text-foreground"
                     }`}
                   >
                     <ScrambleText text={link.label} />
@@ -233,11 +217,7 @@ export function Nav() {
           </ul>
           <ThemeToggle />
         </div>
-
-        {/* Smooth-resizing NUSX-style miniature live section preview */}
-        <NavPreview hoveredHref={hoveredHref} offsetX={previewOffsetX} />
       </nav>
     </motion.header>
   );
 }
-

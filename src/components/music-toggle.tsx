@@ -75,7 +75,7 @@ export function MusicToggle() {
   }
 
   return (
-    <div className="group fixed bottom-6 left-6 z-40 flex items-center">
+    <div className="group fixed bottom-5 left-5 z-40 flex items-center opacity-60 transition-opacity hover:opacity-100 focus-within:opacity-100">
       <audio
         ref={audioRef}
         src={backgroundMusic.src}
@@ -91,7 +91,7 @@ export function MusicToggle() {
         onPointerEnter={playHoverTick}
         aria-label={isPlaying ? "Pause background music" : "Play background music"}
         aria-pressed={isPlaying}
-        className="relative flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-background-raised text-foreground shadow-sm transition-colors hover:border-accent hover:text-accent"
+        className="relative flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-background-raised text-foreground shadow-sm transition-colors hover:border-accent hover:text-accent"
       >
         {isPlaying && (
           <span
@@ -113,7 +113,7 @@ export function MusicToggle() {
             ))}
           </span>
         ) : (
-          <PlayIcon className="h-4 w-4 translate-x-[1px]" />
+          <PlayIcon className="h-3.5 w-3.5 translate-x-[1px]" />
         )}
       </button>
 

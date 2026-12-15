@@ -7,6 +7,9 @@ import {
   SiClerk,
   SiCplusplus,
   SiDeepseek,
+  SiDigitalocean,
+  SiExpress,
+  SiMysql,
   SiExpo,
   SiGit,
   SiGooglemaps,
@@ -73,6 +76,9 @@ const TECH_ICONS: Record<string, { Icon: IconType; color: string }> = {
   "HTML5/CSS3": { Icon: SiHtml5, color: "#E34F26" },
   Stripe: { Icon: SiStripe, color: "#635BFF" },
   Sentry: { Icon: SiSentry, color: "#362D59" },
+  MySQL: { Icon: SiMysql, color: "#4479A1" },
+  Express: { Icon: SiExpress, color: "#000000" },
+  DigitalOcean: { Icon: SiDigitalocean, color: "#0080FF" },
 };
 
 export function TechBadge({ name }: { name: string }) {

@@ -6,7 +6,7 @@
   --foreground: #101014;
   --muted: #68687a;
   --border: #e4e4ea;
-  --accent: #4f3fd6;
+  --accent: #b4530a;
   --accent-foreground: #ffffff;
 
   /* About card is intentionally always the opposite of the page background
@@ -17,7 +17,7 @@
   --about-card-fg: #f2f2f0;
   --about-card-muted: #9a9aa4;
   --about-card-border: #232327;
-  --about-card-accent: #8b8bf9;
+  --about-card-accent: #ffb547;
 }
 
 :root[data-theme="dark"] {
@@ -26,7 +26,7 @@
   --foreground: #f2f2f0;
   --muted: #9a9aa4;
   --border: #232327;
-  --accent: #8b8bf9;
+  --accent: #ffb547;
   --accent-foreground: #0a0a0c;
 
   /* Toned down from near-white (#f2f2f0) — on an otherwise all-dark page,
@@ -37,7 +37,7 @@
   --about-card-fg: #16161c;
   --about-card-muted: #5f5f68;
   --about-card-border: #b9b9b5;
-  --about-card-accent: #4f3fd6;
+  --about-card-accent: #b4530a;
 }
 
 @theme inline {
@@ -83,3 +83,48 @@ body {
   }
 }
 
+
+/* ── View transitions: a project card's cover and title glide into the
+   case-study header (React <ViewTransition>, see projects/[slug]/page.tsx). */
+::view-transition-group(.morph),
+::view-transition-group(.morph-text) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Covers and hero images have different aspect ratios: crop instead of
+   stretching while the box resizes. */
+::view-transition-old(.morph),
+::view-transition-new(.morph) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+::view-transition-image-pair(.morph) {
+  animation-name: vt-via-blur;
+}
+/* Text keeps its own proportions and grows from the left edge. */
+::view-transition-old(.morph-text),
+::view-transition-new(.morph-text) {
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+  object-position: left center;
+}
+@keyframes vt-via-blur {
+  30% {
+    filter: blur(4px);
+  }
+}
+/* The rest of the page swaps with a short crossfade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

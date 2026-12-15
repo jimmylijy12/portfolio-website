@@ -2,10 +2,14 @@ export const site = {
   name: "Li Junyu",
   shortName: "Jimmy",
   role: "Year 2 CS @ NUS",
-  tagline: "I build games, apps, and the odd trip planner.",
+  /** Canonical origin. The apex domain 308s to www, so links point here directly. */
+  url: "https://www.jimmylijunyu.com",
+  tagline: "I build apps people use, and games people rage-quit.",
   email: "jimmylijy12@gmail.com",
   github: "https://github.com/jimmylijy12",
   linkedin: "https://www.linkedin.com/in/junyu-li-7349a03ab/",
+  /** Shown in the footer. Bump it when the content changes. */
+  updated: "December 2026",
 };
 
 export const backgroundMusic = {
@@ -15,45 +19,120 @@ export const backgroundMusic = {
   artistUrl: "https://pixabay.com/users/apalonbeats-54803662/",
 };
 
-// Grouped for the homepage "Technical Specifications" section, rendered as
-// icon badges via TechBadge. Every item here is backed by a real project on
-// this site, not a general claim.
-export const skills: { category: string; items: string[] }[] = [
+// Homepage "stack" matrix: tools down the side, the work they were used in
+// across the top. Every dot is backed by a project write-up or the résumé,
+// so it shows where a tool was used instead of a self-rated skill bar.
+export const stackColumns: { id: string; label: string; short: string; slug?: string }[] = [
+  { id: "waypoint", label: "Waypoint", short: "Waypoint", slug: "waypoint" },
+  { id: "hivemind", label: "HiveMind", short: "HiveMind", slug: "hivemind" },
+  { id: "platescan", label: "PlateScan", short: "PlateScan", slug: "platescan" },
+  { id: "dailylog", label: "DailyLog", short: "DailyLog", slug: "dailylog" },
+  { id: "emma", label: "EMMA Matrix (work)", short: "EMMA" },
+  { id: "momo", label: "Momo: The Curse", short: "Momo", slug: "momo-the-curse" },
+  { id: "armg", label: "A Real Man's Game", short: "Boxing", slug: "a-real-mans-game" },
+  { id: "ring", label: "Tremor ring (IDEATE)", short: "Ring" },
+];
+
+export const stackGroups: { group: string; tools: { name: string; usedIn: string[] }[] }[] = [
   {
-    category: "Languages",
-    items: [
-      "TypeScript",
-      "JavaScript",
-      "Java",
-      "Swift",
-      "Python",
-      "C#",
-      "C++",
-      "C",
-      "GDScript",
-      "SQL",
-      "HTML5/CSS3",
+    group: "Languages",
+    tools: [
+      { name: "TypeScript", usedIn: ["waypoint", "hivemind", "dailylog", "emma"] },
+      { name: "Swift", usedIn: ["platescan"] },
+      { name: "Python", usedIn: ["hivemind", "ring"] },
+      { name: "C#", usedIn: ["armg"] },
+      { name: "GDScript", usedIn: ["momo"] },
+      { name: "C++", usedIn: ["ring"] },
     ],
   },
   {
-    category: "Frameworks & Libraries",
-    items: ["Next.js", "React", "React Native", "Expo", "SwiftUI", "Tailwind CSS", "Node.js"],
+    group: "Apps",
+    tools: [
+      { name: "React", usedIn: ["waypoint", "dailylog", "emma"] },
+      { name: "Next.js", usedIn: ["waypoint", "dailylog"] },
+      { name: "React Native", usedIn: ["hivemind"] },
+      { name: "SwiftUI", usedIn: ["platescan"] },
+    ],
   },
   {
-    category: "Databases & Backend",
-    items: ["PostgreSQL", "Prisma", "Supabase", "REST APIs"],
+    group: "Backend",
+    tools: [
+      { name: "Supabase", usedIn: ["waypoint", "hivemind", "platescan", "dailylog"] },
+      { name: "PostgreSQL", usedIn: ["waypoint", "hivemind"] },
+      { name: "MySQL", usedIn: ["emma"] },
+      { name: "Node.js", usedIn: ["waypoint", "emma"] },
+    ],
   },
   {
-    category: "Game Engines",
-    items: ["Unity", "Godot"],
+    group: "AI & services",
+    tools: [
+      { name: "Claude", usedIn: ["hivemind", "platescan"] },
+      { name: "DeepSeek", usedIn: ["waypoint", "hivemind"] },
+      { name: "LiveBlocks", usedIn: ["waypoint"] },
+      { name: "RevenueCat", usedIn: ["hivemind", "platescan"] },
+      { name: "Stripe", usedIn: ["dailylog"] },
+    ],
   },
   {
-    category: "AI & APIs",
-    items: ["Claude", "DeepSeek", "Google Maps", "RevenueCat", "Clerk", "Stripe"],
+    group: "Games & hardware",
+    tools: [
+      { name: "Unity", usedIn: ["armg"] },
+      { name: "Godot", usedIn: ["momo"] },
+      { name: "ESP32", usedIn: ["ring"] },
+    ],
   },
   {
-    category: "Tools & Platforms",
-    items: ["Git", "Vercel", "Sentry"],
+    group: "Shipping",
+    tools: [
+      { name: "Vercel", usedIn: ["waypoint", "dailylog"] },
+      { name: "DigitalOcean", usedIn: ["emma"] },
+    ],
+  },
+];
+
+/** Languages and tools used outside the projects above (coursework etc.). */
+export const stackAlso = [
+  "Java",
+  "JavaScript",
+  "SQL",
+  "Tailwind CSS",
+  "Prisma",
+  "Express",
+  "Expo",
+  "Clerk",
+  "Sentry",
+  "Git",
+];
+
+// Work and study timeline for the About section (from the résumé).
+export const experience: { when: string; title: string; org: string; detail: string }[] = [
+  {
+    when: "Aug 2026 – now",
+    title: "Software Developer",
+    org: "Developer Group @ NUS Computing",
+    detail:
+      "Building a guided chatbot for It's Raining Raincoats, a Singapore non-profit, so migrant workers can browse, apply for and check in to excursions. Team of 7, code-reviewed PRs.",
+  },
+  {
+    when: "Sep – Nov 2026",
+    title: "Product Engineer",
+    org: "EMMA Matrix (pre-seed, NUS Enterprise-backed)",
+    detail:
+      "Co-owned product design of a B2B corporate wellness platform, built it full-stack (React, Node, MySQL), ran staging and production on DigitalOcean, and pitched it to two enterprise clients with the founders.",
+  },
+  {
+    when: "Aug – Oct 2026",
+    title: "IDEATE semi-finalist",
+    org: "Adaptive vibrotactile ring",
+    detail:
+      "Led software for a finger-worn haptic device for hand-tremor patients: ~77 Hz IMU streaming on an ESP32 and FFT analysis of tremor frequency.",
+  },
+  {
+    when: "2026",
+    title: "Hackathons",
+    org: "DSTA Brainhack, Huawei Tech4City, SingHacks",
+    detail:
+      "Speech recognition at 96.2% accuracy and YOLOv8 vision at Brainhack; an AI lecture assistant at Tech4City; an AI surplus-food marketplace with XRPL payments at SingHacks.",
   },
 ];
 
@@ -98,6 +177,22 @@ export type Project = {
   links: { label: string; href: string }[];
   images: { src: string; width: number; height: number }[];
   status?: "coming-soon";
+  // Homepage card extras. `featured` projects get a large card at the top
+  // of the grid. `highlight` is one short, factual proof line shown on the
+  // card. `screens` (portrait phone screenshots, optional `video` loop for
+  // the centre phone) renders a phone-fan cover instead of `images[0]`;
+  // `gallery` images cross-fade on hover.
+  featured?: boolean;
+  highlight?: string;
+  screens?: string[];
+  video?: string;
+  gallery?: string[];
+  /** Homepage card cover, when it should differ from images[0]. */
+  cover?: string;
+  // Case-study header: a one-line summary and a few key facts (role, when,
+  // result), so a skimming reader gets the point before the long write-up.
+  summary?: string;
+  facts?: { label: string; value: string }[];
 };
 
 export const projects: Project[] = [
@@ -432,6 +527,18 @@ export const projects: Project[] = [
     tags: ["Next.js", "TypeScript", "Real-Time"],
     links: [{ label: "Visit site", href: "https://waypoint-wizards.vercel.app/" }],
     images: [{ src: "/projects/waypoint/1-home.png", width: 1440, height: 900 }],
+    featured: true,
+    highlight: "Live · NUS Orbital (Apollo) · 2-person team",
+    summary:
+      "A real-time, multi-user trip planner: pick a destination, drag attractions into a day-by-day plan with friends, or have AI draft the whole trip.",
+    facts: [
+      { label: "Role", value: "Co-developer: real-time editor, trip creation, AI itinerary" },
+      { label: "Team", value: "2 people" },
+      { label: "When", value: "May – Jul 2026, NUS Orbital (Apollo)" },
+      { label: "Result", value: "Live on the web; edits sync between users in ~100 ms" },
+    ],
+    cover: "/projects/waypoint/map.jpg",
+    gallery: ["/projects/waypoint/drag-drop.jpg", "/projects/waypoint/ai-itinerary.jpg", "/projects/waypoint/1-home.png"],
   },
   {
     slug: "hivemind",
@@ -480,7 +587,16 @@ export const projects: Project[] = [
       {
         heading: "The Pipeline: Turning RSS Into News Cards",
         body: [
-          "Content doesn't come from one source. A Python pipeline pulls RSS feeds across eight categories, politics, tech, AI, space, crypto, finance, war, and sports, from outlets like BBC, CNN, Reuters, the New York Times, the Guardian, Straits Times, CNA, TechCrunch, and ESPN, keeping only entries published in the last 48 hours. Every article that passes gets sent to DeepSeek with a prompt that returns strict JSON: a neutral headline under 15 words, a 3 to 4 sentence factual summary, and a category. The prompt also carries an explicit exclusion list, lifestyle, celebrity, advertorial, anything not genuinely newsworthy, and the model returns `skip: true` instead of forcing a card out of content that doesn't belong in a serious news feed.",
+          "Content doesn't come from one source. A Python pipeline pulls RSS feeds from outlets like BBC, the New York Times, the Guardian, Straits Times, CNA, TechCrunch, and ESPN, keeping only entries published in the last 48 hours and at most three per feed per run. Every article that passes gets sent to a model with a prompt that returns strict JSON: a neutral headline under 15 words, a 3 to 4 sentence factual summary, and a category. The prompt also carries an explicit exclusion list, lifestyle, celebrity, advertorial, anything not genuinely newsworthy, and the model returns `skip: true` instead of forcing a card out of content that doesn't belong in a serious news feed.",
+          "In December I audited it and found it had quietly stopped. The newest card in the database was from late September, because nothing was scheduling the script, and 12 of the 37 feeds were returning nothing, Reuters among them, since its RSS feeds no longer exist. Feeds also had no timeout, so one slow site could hang a whole run. The pipeline now has 71 working feeds across 12 categories (Health, Science, Climate, and Entertainment are new), a 15-second timeout per feed, and a scheduled GitHub Actions job with a lock, so two runs can never process the same stories twice.",
+        ],
+      },
+      {
+        heading: "Choosing a Model With an Eval, Not a Guess",
+        level: 3,
+        body: [
+          "The first version used DeepSeek, mostly for cost. When I moved the pipeline to Claude, I didn't just pick the cheapest model. I ran the same 16 real articles through Opus, Sonnet, and Haiku and compared the cards side by side. Haiku was a fraction of the price, but its summaries were thinner and one contained a factual mistake. Sonnet's facts were accurate, but its prediction questions were often about things that had already been decided. So the pipeline uses Opus for both steps.",
+          "To keep that affordable, it runs on the Batch API, which charges half price in exchange for results arriving minutes later instead of instantly. A news pipeline doesn't need instant answers, so that trade cost nothing. One published card, summary plus prediction, comes to about $0.012.",
         ],
       },
       {
@@ -494,7 +610,7 @@ export const projects: Project[] = [
         heading: "When the Model Ran Out of Tokens",
         level: 3,
         body: [
-          "Prediction generation asks DeepSeek to return a longer JSON object, question, two options, resolution criteria, a source URL, a resolve-by date, and early on it would sometimes get cut off mid-object because the response hit its token limit before finishing. The fix was two parts: a retry loop that checks the response's finish reason and tries again (up to three times) if the model got truncated or returned nothing, and raising the token budget so a full object had room to complete in one pass. Both are still in the pipeline today.",
+          "Prediction generation asks the model (DeepSeek at the time) to return a longer JSON object, question, two options, resolution criteria, a source URL, a resolve-by date, and early on it would sometimes get cut off mid-object because the response hit its token limit before finishing. The fix was two parts: a retry loop that checks the response's finish reason and tries again (up to three times) if the model got truncated or returned nothing, and raising the token budget so a full object had room to complete in one pass. Both are still in the pipeline today.",
         ],
       },
       {
@@ -556,12 +672,37 @@ export const projects: Project[] = [
         ],
       },
       {
+        heading: "Version 1.0.3: Giving People a Reason to Come Back",
+        body: [
+          "The first release answered \"can I read the news like this?\" The December update, version 1.0.3, was about why someone would open it again tomorrow. I researched what news and habit apps do, then built the parts that fit:",
+        ],
+        callout: {
+          title: "What shipped in 1.0.3",
+          items: [
+            "Today in 5: a daily audio briefing of five top stories from your topics. Each story is narrated once with an AI voice, saved, and replayed for every listener after that, so a 45-second story costs about 1¢ to narrate once, not once per person. It keeps playing with the screen locked, like a podcast.",
+            "Ask about this story: a short chat that answers questions using only that story's text, so it can't invent background. It runs on Claude Haiku, with a daily question limit per account.",
+            "Streak freezes, so one missed day doesn't wipe out a streak, plus streak and morning-headline reminders, scheduled on the phone itself, no push server needed.",
+            "Share cards: sharing a story sends a designed 4:5 image with the photo and headline, not just a bare link.",
+            "A new onboarding that shows the product before asking for an account: pick topics, vote on a sample prediction, then sign up. Age and referral questions became optional.",
+            "A security pass: signed-out requests no longer receive other people's votes or likes, and usernames are synced through a Clerk webhook with reserved names blocked.",
+          ],
+        },
+      },
+      {
+        heading: "What Went Wrong",
+        body: [
+          "HiveMind was my first real app, and I built it for myself. I had a problem with long articles and wanted short cards I could scroll through, so I built exactly that, without doing any market research or checking whether anyone else wanted it. A later app with real demand behind it got users much more easily, and that contrast is the clearest lesson I've had about building products.",
+          "The second mistake was technical. I wanted to reach everyone at once, iOS and Android, so I chose React Native and Expo. Some of the features and animations never worked properly and never felt right on iPhone, and by the time I realised it, the app was too far along to switch.",
+          "What I do now: start small and targeted, and check that the need is real before building. My next apps were native Swift, for specific users with a clear need, and they did much better.",
+        ],
+      },
+      {
         heading: "Three Things I'd Tell a First-Time Mobile Dev",
         level: 3,
         callout: {
           title: "What this project actually taught me",
           items: [
-            "Expo Go turns the edit, reload, test loop into seconds instead of a native rebuild. For a first mobile project, that alone was worth the tradeoff of not going fully native.",
+            "Expo Go turns the edit, reload, test loop into seconds instead of a native rebuild. That speed is real, but it didn't make up for animations that never felt native on iPhone, which is why my next app was Swift.",
             "Apple's review guidelines are stricter in practice than they read on paper, particularly around auth parity (match every sign-in option with Sign in with Apple) and account deletion (a real delete, not just a logout).",
             "An LLM pipeline needs the same validation discipline as the app it feeds: a strict JSON schema on the prompt, a retry loop for truncated responses, and a token budget with enough headroom to actually finish.",
           ],
@@ -578,8 +719,10 @@ export const projects: Project[] = [
             ["Auth", "Clerk (email/password, OAuth, Sign in with Apple)"],
             ["Database", "Supabase (Postgres) with row-level security keyed to the Clerk JWT"],
             ["Local storage", "AsyncStorage (seen-card cache)"],
+            ["Server functions", "Supabase Edge Functions (Ask, narration, username sync)"],
             ["Payments", "RevenueCat (react-native-purchases)"],
-            ["Content pipeline", "Python, feedparser (RSS), DeepSeek API"],
+            ["Content pipeline", "Python, feedparser (RSS), Claude Opus via the Batch API, GitHub Actions schedule"],
+            ["AI features", "Claude Haiku (Ask about this story), OpenAI text-to-speech (cached narration)"],
             ["Images", "Unsplash API fallback, Pillow compression, Supabase Storage"],
             ["Distribution", "Apple App Store Connect, screenshots via AppLaunchpad"],
           ],
@@ -597,14 +740,14 @@ export const projects: Project[] = [
               "Rank by actual views, likes, or votes once there's enough traffic for that to mean something",
             ],
             [
-              "Bookmarks and curate started local-only",
-              "Shipped without a backing table to hit a milestone",
-              "A proper bookmarks table with row-level security, matching how history already works",
+              "Predictions never resolve",
+              "Checking outcomes automatically would be wrong some of the time, and vague questions can't resolve at all",
+              "A daily checker that answers Yes, No, or Unclear with a source, plus a way to correct mistakes",
             ],
             [
-              "No push notifications yet",
-              "The notifications tab is a placeholder",
-              "Prediction-resolution alerts are the actual reason someone would open the app again the next day",
+              "React Native instead of native iOS",
+              "I wanted iOS and Android from one codebase on my first app",
+              "Go native for the platform the users are actually on; Android never shipped anyway",
             ],
           ],
         },
@@ -612,7 +755,7 @@ export const projects: Project[] = [
       {
         heading: "Conclusion",
         body: [
-          "HiveMind is live on the App Store today. It's my first mobile app, and the process, from designing a feed I was actually happy with, to a Python pipeline that turns raw RSS into readable, fact-checked cards, to a month of Apple rejections that each taught me something specific, made me genuinely want to keep building for mobile. Android is technically ready through Expo but not yet submitted, and real engagement-based trending and push notifications are next on the list.",
+          "HiveMind is live on the App Store, now on version 1.0.3. It's my first mobile app, and the process, from designing a feed I was actually happy with, to a pipeline that turns raw RSS into readable cards, to a month of Apple rejections that each taught me something specific, made me genuinely want to keep building for mobile. It also taught me the lesson in \"What Went Wrong\": the next thing I build starts with whether people want it.",
         ],
       },
       {
@@ -632,7 +775,8 @@ export const projects: Project[] = [
       "AsyncStorage",
       "RevenueCat",
       "Python",
-      "DeepSeek",
+      "Claude",
+      "OpenAI",
       "Unsplash",
     ],
     tags: ["React Native", "Expo", "iOS"],
@@ -641,6 +785,16 @@ export const projects: Project[] = [
       { label: "App Store", href: "https://apps.apple.com/us/app/hivemind-news-predictions/id6784940498" },
     ],
     images: [{ src: "/projects/hivemind/1-website.png", width: 1440, height: 900 }],
+    highlight: "On the App Store · 71 feeds, ~$0.012 per article",
+    summary:
+      "A swipeable news feed where every story comes with a prediction poll, written by an automated Claude pipeline.",
+    facts: [
+      { label: "Role", value: "Solo: app, backend and news pipeline" },
+      { label: "When", value: "May – Jul 2026; v1.0.3 in Dec 2026" },
+      { label: "Pipeline", value: "71 RSS feeds, 12 categories, ~$0.012 per article" },
+      { label: "Result", value: "On the App Store (v1.0.3), with a RevenueCat subscription" },
+    ],
+    screens: ["/projects/hivemind/predictions.png", "/projects/hivemind/feed.jpg", "/projects/hivemind/search-trending.jpg"],
   },
   {
     slug: "platescan",
@@ -737,7 +891,7 @@ export const projects: Project[] = [
           compact: true,
         },
         body: [
-          "Onboarding turns a goal weight and timeframe into an actual daily target: maintenance calories come from bodyweight, an activity multiplier, and a fixed calories-per-kilogram constant for how fast the goal weight should be reached, then protein is set per kilogram of bodyweight and scaled by whether the goal is to bulk, cut, or maintain, fat is fixed at a quarter of total calories, and carbs take whatever's left. It's the same math both the onboarding flow and the later \"Edit Goal\" screen use, so changing your goal after the fact recalculates consistently instead of drifting from what onboarding originally set.",
+          "Onboarding turns a goal weight and timeframe into an actual daily target. The first version had a real bug here: it asked for sex, age, and height, then ignored them and calculated maintenance calories from bodyweight and activity alone, so a 25-year-old man and a 60-year-old woman of the same weight got the same number. It also started everyone's goal weight at 70 kg, so a 65 kg person choosing \"lose weight\" began on a gain target. It now uses the standard Mifflin–St Jeor formula with every answer, plus a calories-per-kilogram constant for how fast the goal weight should be reached. Protein is set per kilogram of bodyweight and scaled by whether the goal is to bulk, cut, or maintain, fat is fixed at a quarter of total calories, and carbs take whatever's left. It's the same math both the onboarding flow and the later \"Edit Goal\" screen use, so changing your goal after the fact recalculates consistently instead of drifting from what onboarding originally set.",
         ],
       },
       {
@@ -746,6 +900,38 @@ export const projects: Project[] = [
         body: [
           "The same in-app account deletion requirement I ran into with HiveMind applies here too: a Supabase Edge Function resolves the caller's own identity from their auth token, never a client-supplied id, and only then deletes the account, since trusting a client-provided id would let any signed-in user delete anyone's. It only actually applies to email/password accounts, since Apple and Google sign-in in this app are local-only and never create a real account on the backend to delete in the first place.",
           "Apple Health integration is read-only: it pulls active energy burned for the day and adds it back to the calorie budget, the same \"eat more if you moved more\" behavior MyFitnessPal and Cal AI both have. HealthKit deliberately won't tell an app whether a read request was denied, only whether it's ever been asked, so the app can only distinguish \"never asked\" from \"asked, outcome unknown\", never a clean grant or deny.",
+        ],
+      },
+      {
+        heading: "Version 1.1: More Ways to Log, and a Coach",
+        body: [
+          "The second big release came from testing the app end to end and comparing it with the apps people already use. The theme was making logging faster and showing people features they'd otherwise never find.",
+        ],
+        callout: {
+          title: "What's new in 1.1",
+          items: [
+            "Describe Food: type \"two eggs on toast with butter\" and get the same ingredient-level estimate a photo would give, for meals you didn't photograph.",
+            "A weekly AI coach on the Analytics screen: three short notes, one win, one pattern, and one thing to try. Only daily totals and a few food names are sent, never photos, and the notes are saved for the week so reopening the screen costs nothing.",
+            "Bookshelf: saved meals grouped into collections, so a favourite is one tap to log again. An ingredient editor fixes a single wrong item without re-scanning.",
+            "Water tracking, a weigh-in streak, and a Home Screen widget showing calories, macros, and water for the day.",
+            "A three-page feature tour in onboarding and one-at-a-time tips on Home, because testing showed nothing explained what the app could do.",
+            "A new icon and icon set, a floating log button, and a fix for a laggy ingredient popup.",
+          ],
+        },
+      },
+      {
+        heading: "Apple's Paywall Rule",
+        level: 3,
+        body: [
+          "Apple rejected 1.1 under guideline 3.1.2(c). On the yearly plan, the per-month equivalent ($2.08 a month) stood out more than the amount actually charged ($24.99 a year), which was in small grey text. Apple requires the billed amount to be the most prominent price. Cal AI was pulled from the App Store in April over the same rule. The fix was to lead each plan with its billed price in large type and show the monthly equivalent underneath as a detail. I kept the \"Start your 3-day free trial\" button because it's clear about what happens next.",
+        ],
+      },
+      {
+        heading: "What Went Wrong",
+        body: [
+          "I thought the hard part would be building the product. Then I launched, and nobody downloaded it. I had to face the possibility that people just didn't care, and I didn't know anything about growth, so I learnt it from scratch.",
+          "I tried a lot: TikTok, App Store Optimisation, new screenshots, keywords, paid ads, a reworked onboarding, and different paywalls. Lots of it failed, and a lot of time went into things that produced nothing. Some of it worked, and when something did, I worked out why and built on it. That trial and error is how PlateScan got to around 100 users.",
+          "The lesson is that building is only half the job. The other half is understanding what people want and reaching them. It also changed how I work: instead of expecting to know the right answer immediately, I'm much more willing to test something, learn from the result, and adjust.",
         ],
       },
       {
@@ -768,11 +954,12 @@ export const projects: Project[] = [
           headers: ["Layer", "Technology"],
           rows: [
             ["App", "Swift, SwiftUI"],
-            ["Vision model", "Claude Haiku (Anthropic API)"],
+            ["AI", "Claude Haiku: photo scanning, Describe Food, and the weekly coach (Anthropic API)"],
             ["Backend", "Supabase Edge Functions (Deno), Postgres"],
             ["Auth", "Supabase Auth (email/password), Sign in with Apple"],
             ["Barcode data", "Open Food Facts API"],
             ["Health data", "Apple HealthKit (read-only)"],
+            ["Widget", "WidgetKit"],
             ["Payments", "RevenueCat"],
           ],
         },
@@ -780,7 +967,7 @@ export const projects: Project[] = [
       {
         heading: "Conclusion",
         body: [
-          "PlateScan is live on the App Store. It started as a way to avoid paying a subscription just to scan food with a vision model I could call myself, and turned into a real app: a proxied vision pipeline that's actually reliable, a goal system that turns a target weight into real macro numbers, and enough native SwiftUI polish that it finally has the feel I couldn't get out of Expo. Overall this one was genuinely fun to build.",
+          "PlateScan is live on the App Store, with version 1.1 out in December. It started as a way to avoid paying a subscription just to scan food with a vision model I could call myself, and turned into a real app: a proxied vision pipeline that's actually reliable, a goal system that turns a target weight into real macro numbers, and enough native SwiftUI polish that it finally has the feel I couldn't get out of Expo. Overall this one was genuinely fun to build.",
         ],
       },
       {
@@ -793,6 +980,18 @@ export const projects: Project[] = [
     tags: ["Swift", "SwiftUI", "iOS"],
     links: [{ label: "App Store", href: "https://apps.apple.com/us/app/platescan-calorie-counter/id6791171094" }],
     images: [{ src: "/projects/platescan/1-appstore.png", width: 1440, height: 900 }],
+    featured: true,
+    highlight: "On the App Store · ~100 users, grown organically",
+    summary:
+      "A native iOS calorie tracker: photograph a meal, scan a barcode or describe it, and get an ingredient-level estimate.",
+    facts: [
+      { label: "Role", value: "Solo: design, iOS app and backend" },
+      { label: "When", value: "May – Jul 2026; v1.1 in Dec 2026" },
+      { label: "AI", value: "Claude vision via Supabase Edge Functions" },
+      { label: "Result", value: "On the App Store; ~100 users, grown organically" },
+    ],
+    screens: ["/projects/platescan/home.jpg", "/projects/platescan/scan.jpg", "/projects/platescan/macros.jpg"],
+    video: "/projects/platescan/scan-loop.mp4",
   },
   {
     slug: "momo-the-curse",
@@ -930,6 +1129,15 @@ export const projects: Project[] = [
     tags: ["Godot", "Pixel Art", "HTML5"],
     links: [{ label: "Play on itch.io", href: "https://j12-j12.itch.io/momo-the-curse" }],
     images: [{ src: "/projects/momo-the-curse/1-screenshot.png", width: 3456, height: 2234 }],
+    highlight: "Free to play in your browser",
+    summary:
+      "A horror roguelike in Godot with procedurally generated levels and an IK-rigged monster that hunts you.",
+    facts: [
+      { label: "Role", value: "Solo: design, code and art" },
+      { label: "Engine", value: "Godot (GDScript)" },
+      { label: "Result", value: "Published on itch.io, playable in the browser" },
+    ],
+    gallery: ["/projects/momo-the-curse/2-screenshot.png"],
   },
   {
     slug: "a-real-mans-game",
@@ -1067,6 +1275,15 @@ export const projects: Project[] = [
     tags: ["Unity", "C#", "Multiplayer"],
     links: [{ label: "Play on itch.io", href: "https://j12-j12.itch.io/a-real-mans-game" }],
     images: [{ src: "/projects/a-real-mans-game/hero-punch.jpg", width: 1400, height: 743 }],
+    highlight: "Online 1v1 multiplayer",
+    summary:
+      "A 1v1 online boxing game in Unity with server-authoritative combat.",
+    facts: [
+      { label: "Role", value: "Solo, my first game" },
+      { label: "Engine", value: "Unity (C#)" },
+      { label: "Result", value: "Published on itch.io" },
+    ],
+    gallery: ["/projects/a-real-mans-game/kick.jpg", "/projects/a-real-mans-game/hit-reaction.jpg"],
   },
   {
     slug: "dailylog",
@@ -1233,6 +1450,14 @@ export const projects: Project[] = [
     tags: ["Next.js", "TypeScript", "Stripe"],
     links: [{ label: "Visit site", href: "https://daily-log.app" }],
     images: [{ src: "/projects/dailylog/hero.jpg", width: 1400, height: 875 }],
+    highlight: "Live SaaS · solo build",
+    summary:
+      "A one-page-per-day journaling product with real-time autosave and Stripe billing.",
+    facts: [
+      { label: "Role", value: "Solo: product, design and code" },
+      { label: "Result", value: "Live product with paid plans via Stripe" },
+    ],
+    gallery: ["/projects/dailylog/day.jpg", "/projects/dailylog/calendar.jpg", "/projects/dailylog/journals.jpg"],
   },
 ];
 
