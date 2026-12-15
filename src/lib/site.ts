@@ -798,6 +798,7 @@ export const projects: Project[] = [
       { label: "Pipeline", value: "71 RSS feeds, 12 categories, ~$0.012 per article" },
       { label: "Result", value: "On the App Store (v1.0.3), with a RevenueCat subscription" },
     ],
+    keyFacts: ["On the App Store, version 1.0.3", "71 news feeds, written up by Claude", "Solo: app, backend and news pipeline"],
     screens: ["/projects/hivemind/predictions-v103.jpg", "/projects/hivemind/feed-v103.jpg", "/projects/hivemind/search-v103.jpg"],
   },
   {
@@ -816,7 +817,7 @@ export const projects: Project[] = [
           src: "/projects/platescan/home-v11.jpg",
           width: 900,
           height: 1955,
-          alt: "PlateScan home screen showing 190 calories left, protein, carbs and fat progress, water tracking and shortcuts",
+          alt: "PlateScan home screen showing 1,560 calories left of 2,750, protein, carbs and fat progress, water tracking and shortcuts",
           compact: true,
         },
         body: [

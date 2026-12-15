@@ -4,7 +4,7 @@ import { projects as allProjects } from "@/lib/site";
 
 // Reviewers look closely at two or three projects, so the layout is uneven on
 // purpose: the two strongest get room, the rest are a compact index.
-const FEATURED_ORDER = ["platescan", "waypoint"];
+const FEATURED_ORDER = ["platescan", "hivemind"];
 const featured = FEATURED_ORDER.map((slug) => allProjects.find((p) => p.slug === slug)).filter(
   (p): p is (typeof allProjects)[number] => Boolean(p),
 );
