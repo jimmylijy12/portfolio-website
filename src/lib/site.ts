@@ -193,6 +193,8 @@ export type Project = {
   // result), so a skimming reader gets the point before the long write-up.
   summary?: string;
   facts?: { label: string; value: string }[];
+  /** Featured projects only: three short proof points for the homepage showcase. */
+  keyFacts?: string[];
 };
 
 export const projects: Project[] = [
@@ -201,7 +203,7 @@ export const projects: Project[] = [
     title: "Waypoint",
     category: "Web App · NUS Orbital",
     description:
-      "A collaborative trip-planning platform built for NUS Orbital. Search attractions, drag-and-drop a day-by-day itinerary live with friends, or let AI generate the whole thing, with real routing, budget splitting, and a social feed built in.",
+      "A trip planner for groups, built for NUS Orbital. Friends edit the same day-by-day itinerary at the same time, on a live map with routes and a shared budget, or have AI draft the whole trip.",
     longDescription: [
       "Waypoint is an intelligent, collaborative trip-planning web app built for NUS Orbital 2026: search attractions, build a day-by-day itinerary with drag-and-drop, or let AI generate the whole thing, with real-time collaboration, budget splitting, and a social feed built in.",
     ],
@@ -529,6 +531,7 @@ export const projects: Project[] = [
     images: [{ src: "/projects/waypoint/1-home.png", width: 1440, height: 900 }],
     featured: true,
     highlight: "Live · NUS Orbital (Apollo) · 2-person team",
+    keyFacts: ["Live on the web", "Edits sync between users in ~100 ms", "2-person team, NUS Orbital (Apollo)"],
     summary:
       "A real-time, multi-user trip planner: pick a destination, drag attractions into a day-by-day plan with friends, or have AI draft the whole trip.",
     facts: [
@@ -545,7 +548,7 @@ export const projects: Project[] = [
     title: "HiveMind: News Summary & Polls",
     category: "Mobile App",
     description:
-      "A distraction-free news app. One full-screen story at a time: swipe to move on, vote on predictions tied to each story, and see how your read compares with everyone else's.",
+      "A news app that shows one story at a time, each with a poll on what happens next. The cards are written by a Claude pipeline that reads 71 news feeds.",
     longDescription: [
       "HiveMind presents news as one full-screen story at a time, swipe to move on, with no sidebar and no recommended rabbit holes to fall into.",
     ],
@@ -802,7 +805,7 @@ export const projects: Project[] = [
     title: "PlateScan: AI Calorie Counter",
     category: "iOS App",
     description:
-      "Point your camera at a meal, get an instant nutrition estimate. Native iOS app with barcode scanning, macro goals, and Apple Health integration that turns tracking into a five-second habit.",
+      "A calorie tracker for iPhone. Photograph a meal, scan a barcode or type what you ate, and it estimates calories and macros ingredient by ingredient.",
     longDescription: [
       "PlateScan is an AI-powered nutrition tracker built to remove the friction from logging food. Point the camera at a meal and get an instant nutrition estimate instead of manually searching a food database.",
     ],
@@ -810,10 +813,10 @@ export const projects: Project[] = [
       {
         heading: "Why Build My Own",
         image: {
-          src: "/projects/platescan/home.jpg",
-          width: 648,
-          height: 1404,
-          alt: "PlateScan home screen showing calories left and a ring for protein, carbs, and fat, with recently eaten meals below",
+          src: "/projects/platescan/home-v11.jpg",
+          width: 900,
+          height: 1955,
+          alt: "PlateScan home screen showing 190 calories left, protein, carbs and fat progress, water tracking and shortcuts",
           compact: true,
         },
         body: [
@@ -846,10 +849,10 @@ export const projects: Project[] = [
         heading: "When \"Required\" Isn't Required",
         level: 3,
         image: {
-          src: "/projects/platescan/macros.jpg",
-          width: 648,
-          height: 1404,
-          alt: "PlateScan meal detail screen showing calories, protein, carbs, and fat for a chicken rice bowl, with an ingredients list below",
+          src: "/projects/platescan/details-v11.jpg",
+          width: 900,
+          height: 1955,
+          alt: "PlateScan nutrition screen for a salmon rice bowl: an AI estimate of 620 calories with protein, carbs, fat, fiber, sugar and sodium",
           compact: true,
         },
         body: [
@@ -885,10 +888,10 @@ export const projects: Project[] = [
       {
         heading: "Turning a Goal Into a Diet Plan",
         image: {
-          src: "/projects/platescan/analytics.jpg",
-          width: 648,
-          height: 1404,
-          alt: "PlateScan analytics screen showing a weekly calorie bar chart and a weight trend line toward a goal weight",
+          src: "/projects/platescan/analytics-v11.jpg",
+          width: 900,
+          height: 1955,
+          alt: "PlateScan analytics screen showing a week of calories by day against a 2,000-calorie goal, with average macros below",
           compact: true,
         },
         body: [
@@ -986,6 +989,7 @@ export const projects: Project[] = [
     images: [{ src: "/projects/platescan/1-appstore.png", width: 1440, height: 900 }],
     featured: true,
     highlight: "On the App Store · ~100 users, grown organically",
+    keyFacts: ["On the App Store, version 1.1", "~100 users, grown organically", "Solo: design, Swift app and backend"],
     summary:
       "A native iOS calorie tracker: photograph a meal, scan a barcode or describe it, and get an ingredient-level estimate.",
     facts: [
@@ -994,7 +998,7 @@ export const projects: Project[] = [
       { label: "AI", value: "Claude vision via Supabase Edge Functions" },
       { label: "Result", value: "On the App Store; ~100 users, grown organically" },
     ],
-    screens: ["/projects/platescan/home.jpg", "/projects/platescan/scan.jpg", "/projects/platescan/macros.jpg"],
+    screens: ["/projects/platescan/home-v11.jpg", "/projects/platescan/plate-v11.jpg", "/projects/platescan/details-v11.jpg"],
     video: "/projects/platescan/scan-loop.mp4",
   },
   {
@@ -1002,7 +1006,7 @@ export const projects: Project[] = [
     title: "Momo: The Curse",
     category: "Game · Godot",
     description:
-      "A 2D top-down psychological horror roguelike. Investigate rumors of a cursed clan deep in a Southeast Asian cave system. Don't trust what you see.",
+      "A 2D horror roguelike made in Godot: procedurally generated caves and a monster that hunts you by sight and sound. Playable in the browser.",
     longDescription: [
       "For decades, rumors have persisted of a secluded clan in Southeast Asia devoted to a forbidden entity known as Momo. Those who encounter the curse vanish without explanation. You choose to investigate. Enter the cave. Uncover the truth. Do not trust what you see.",
     ],
@@ -1151,7 +1155,7 @@ export const projects: Project[] = [
     title: "A Real Man's Game",
     category: "Game · Unity",
     description:
-      "A competitive 1v1 fighting game. Punches, hooks, haymakers and kicks: knock your opponent off the map for bragging rights, online via room codes.",
+      "A 1v1 online boxing game made in Unity. Two players join with a room code and try to knock each other off the map.",
     longDescription: [
       "A Real Man's Game is a free 1v1 multiplayer fighting game where two friends settle the score once and for all. Trade jabs, hooks, kicks and haymakers until one player is knocked out.",
     ],
@@ -1297,7 +1301,7 @@ export const projects: Project[] = [
     title: "DailyLog",
     category: "Web App · SaaS",
     description:
-      "One calm page per day: journal entries, todos with deadlines, photos, and highlights, all in one place instead of scattered across four apps.",
+      "A journaling web app with one page per day for notes, todos, photos and highlights. Built solo, with paid plans through Stripe.",
     longDescription: [
       "DailyLog gives every day its own page: journal entries, todos with due dates, photos, and highlights worth remembering, all in one place instead of split across a notes app, a to-do app, and a camera roll.",
     ],
