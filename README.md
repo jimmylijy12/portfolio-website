@@ -27,3 +27,7 @@ npm run dev
 ---
 
 Background music: "Meditation" by [ApalonBeats](https://pixabay.com/users/apalonbeats-54803662/) (Pixabay).
+
+## Refreshing app screenshots
+
+`scripts/refresh-screens.sh` recaptures the HiveMind and PlateScan screens from the booted iOS Simulator (both dev builds installed, HiveMind's Metro server running). Add `--clip` to re-record the HiveMind feed clip; that needs Accessibility permission for your terminal so it can drive swipes. The screens show whatever stories are live, so review them before committing.

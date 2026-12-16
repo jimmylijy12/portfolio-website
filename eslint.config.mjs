@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Godot web export of Momo: generated code.
+    "public/games/**",
   ]),
 ]);
 

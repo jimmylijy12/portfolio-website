@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Google_Sans_Code, Google_Sans_Flex } from "next/font/google";
 import { MusicToggle } from "@/components/music-toggle";
 import { site } from "@/lib/site";
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         {children}
         <MusicToggle />
+        <Analytics />
       </body>
     </html>
   );

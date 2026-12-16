@@ -548,7 +548,7 @@ export const projects: Project[] = [
     title: "HiveMind: News Summary & Polls",
     category: "Mobile App",
     description:
-      "A news app that shows one story at a time, each with a poll on what happens next. The cards are written by a Claude pipeline that reads 71 news feeds.",
+      "A news app that cuts each story to a few sentences and shows them one at a time. A Claude pipeline writes the stories from 71 news feeds, and each one ends with a quick question about what happens next.",
     longDescription: [
       "HiveMind presents news as one full-screen story at a time, swipe to move on, with no sidebar and no recommended rabbit holes to fall into.",
     ],
@@ -791,7 +791,7 @@ export const projects: Project[] = [
     images: [{ src: "/projects/hivemind/1-website.png", width: 1440, height: 900 }],
     highlight: "On the App Store · 71 feeds, ~$0.012 per article",
     summary:
-      "A swipeable news feed where every story comes with a prediction poll, written by an automated Claude pipeline.",
+      "A swipeable feed of short news summaries from 71 feeds, written by an automated Claude pipeline, with a quick question on each story.",
     facts: [
       { label: "Role", value: "Solo: app, backend and news pipeline" },
       { label: "When", value: "May – Jul 2026; v1.0.3 in Dec 2026" },
@@ -799,7 +799,8 @@ export const projects: Project[] = [
       { label: "Result", value: "On the App Store (v1.0.3), with a RevenueCat subscription" },
     ],
     keyFacts: ["On the App Store, version 1.0.3", "71 news feeds, written up by Claude", "Solo: app, backend and news pipeline"],
-    screens: ["/projects/hivemind/predictions-v103.jpg", "/projects/hivemind/feed-v103.jpg", "/projects/hivemind/search-v103.jpg"],
+    screens: ["/projects/hivemind/predictions-v103.jpg", "/projects/hivemind/feed-loop-poster.jpg", "/projects/hivemind/search-v103.jpg"],
+    video: "/projects/hivemind/feed-loop.mp4",
   },
   {
     slug: "platescan",
