@@ -1,7 +1,6 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
 import { ArrowDownIcon, ArrowUpRightIcon } from "@/components/icons";
 import { NameParticles, type GameState } from "@/components/name-particles";
@@ -20,18 +19,6 @@ const item = {
   hidden: { opacity: 0, y: 24 },
   show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: "easeOut" as const } },
 };
-
-function HeroLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <Link
-      href={href}
-      onPointerEnter={playHoverTick}
-      className="text-foreground underline decoration-border decoration-1 underline-offset-[5px] transition-colors hover:decoration-accent"
-    >
-      {children}
-    </Link>
-  );
-}
 
 function verdict(score: number) {
   if (score >= 90) return "Rage-quit certified.";
@@ -167,12 +154,9 @@ export function Hero({ hasResume = false }: { hasResume?: boolean }) {
             variants={item}
             className="pointer-events-auto mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg"
           >
-            Second-year Computer Science at NUS, Singapore. I&apos;ve shipped{" "}
-            <HeroLink href="/projects/platescan">PlateScan</HeroLink>, an AI calorie tracker on the
-            App Store with ~100 users; <HeroLink href="/projects/waypoint">Waypoint</HeroLink>, a
-            live trip planner for NUS Orbital; and{" "}
-            <HeroLink href="/projects/momo-the-curse">Momo</HeroLink>, a horror game you can play in
-            your browser. Most recently, I was a product engineer at a pre-seed startup.
+            I build iOS apps and games. I&apos;ve published two apps on the App Store, worked as a
+            product engineer at a pre-seed startup, and I&apos;m now a software developer at
+            Developer Group @ NUS.
           </motion.p>
 
           <motion.div

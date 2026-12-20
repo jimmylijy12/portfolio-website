@@ -4,7 +4,7 @@ export const site = {
   role: "Year 2 CS @ NUS",
   /** Canonical origin. The apex domain 308s to www, so links point here directly. */
   url: "https://www.jimmylijunyu.com",
-  tagline: "I build apps people use, and games people rage-quit.",
+  tagline: "Software engineer and CS student at NUS.",
   email: "jimmylijy12@gmail.com",
   github: "https://github.com/jimmylijy12",
   linkedin: "https://www.linkedin.com/in/jimmy-li-junyu/",
