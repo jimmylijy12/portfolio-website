@@ -21,7 +21,7 @@ export default function Icon() {
           color: "#ffb547",
         }}
       >
-        j
+        J
       </div>
     ),
     { ...size }

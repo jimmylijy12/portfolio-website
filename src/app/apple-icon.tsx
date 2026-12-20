@@ -20,7 +20,7 @@ export default function AppleIcon() {
           color: "#ffb547",
         }}
       >
-        j
+        J
       </div>
     ),
     { ...size }
